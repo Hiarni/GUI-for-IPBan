@@ -73,6 +73,34 @@ public sealed class Install
         }
     }
 
+    /// <summary>
+    /// Seit wann der Dienst läuft: Startzeit seines Prozesses. Das Log nennt sie nur beim Start, und NLog löscht alte Archive.
+    /// null, wenn er nicht läuft oder sich das nicht lesen lässt.
+    /// </summary>
+    public DateTime? ProcessStarted()
+    {
+        try
+        {
+            DateTime? first = null;
+            foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(ExeFile)))
+            {
+                using (p)
+                {
+                    try
+                    {
+                        if (first is null || p.StartTime < first) first = p.StartTime;
+                    }
+                    catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+                }
+            }
+            return first;
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
     public static ServiceState State()
     {
         try
@@ -148,7 +176,7 @@ public sealed class Install
             _ => null,
         };
         if (arg is null) return null;
-        var psi = new ProcessStartInfo("sc.exe", $"config {ServiceName} start= {arg}")
+        var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "sc.exe"), $"config {ServiceName} start= {arg}")
         {
             CreateNoWindow = true,
             UseShellExecute = false,

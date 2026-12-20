@@ -64,9 +64,18 @@ public sealed class AppSettings
     /// <summary>Für diese Version kam schon ein Hinweis „Update ist da“.</summary>
     public string UpdateNotified { get; set; } = "";
 
+    /// <summary>
+    /// Eigene Adressen, wie IPBan sie zuletzt beim Start ins Log schrieb. Läuft der Dienst länger, als NLog Archive aufhebt,
+    /// stehen sie in keinem Log mehr; der Schutz vor dem Sperren der eigenen IP braucht sie trotzdem.
+    /// </summary>
+    public string KnownPublicIp { get; set; } = "";
+    public string KnownLocalIp { get; set; } = "";
+
     public void Normalize()
     {
         IpbanFolder ??= "";
+        KnownPublicIp ??= "";
+        KnownLocalIp ??= "";
         if (StatsDays is not (7 or 14 or 30)) StatsDays = 14;
         if (!Enum.IsDefined(Theme)) Theme = ThemeMode.System;
         if (!Enum.IsDefined(Language)) Language = UiLanguage.Auto;

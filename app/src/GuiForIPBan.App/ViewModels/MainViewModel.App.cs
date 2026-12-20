@@ -115,7 +115,7 @@ public sealed partial class MainViewModel
 
     /// <summary>Wo das Programm liegt: installiert (Setup) oder portabel.</summary>
     public string InstallText => Environment.ProcessPath is not { } exe ? ""
-        : SecureLocation.IsSecure(exe)
+        : AppUpdate.IsInstalled(exe)
             ? L.T($"Installiert in {Path.GetDirectoryName(exe)}. Entfernen über Windows-Einstellungen → Apps.", $"Installed in {Path.GetDirectoryName(exe)}. Uninstall through Windows Settings → Apps.")
             : L.T($"Portable Fassung aus {Path.GetDirectoryName(exe)}. Für den Autostart das Setup verwenden.", $"Portable copy from {Path.GetDirectoryName(exe)}. Use the setup for autostart.");
 
@@ -143,7 +143,7 @@ public sealed partial class MainViewModel
                 return;
             }
             if (!NeedAdmin() || Environment.ProcessPath is not { } exe) return;
-            if (InstallInfo.IsDevBuild(exe))
+            if (AppUpdate.IsDevBuild(exe))
             {
                 Show(L.T("Die Entwicklungsfassung kommt nicht in den Autostart.", "The development build is not added to autostart."), InfoBarSeverity.Warning);
                 return;
@@ -281,7 +281,7 @@ public sealed partial class MainViewModel
     private async Task InstallUpdate()
     {
         if (_release is null || Environment.ProcessPath is not { } exe || UpdateBusy) return;
-        if (InstallInfo.IsDevBuild(exe))
+        if (AppUpdate.IsDevBuild(exe))
         {
             Show(L.T("Die Entwicklungsfassung aktualisiert sich nicht selbst.", "The development build does not update itself."), InfoBarSeverity.Warning);
             return;

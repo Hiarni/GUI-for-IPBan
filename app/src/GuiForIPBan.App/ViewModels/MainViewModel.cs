@@ -98,7 +98,11 @@ public sealed partial class MainViewModel : ObservableObject
                 _lastStats = DateTime.Now;
                 if (snap.Config is not null) Config = snap.Config;
                 ConfigError = snap.ConfigError;
-                if (snap.Stats is not null) _stats = snap.Stats;
+                if (snap.Stats is not null)
+                {
+                    _stats = snap.Stats;
+                    RememberOwnIps();
+                }
                 Startup = snap.Startup;
                 AuditOk = snap.Audit;
                 IpbanVersion = snap.Version;
@@ -159,6 +163,8 @@ public sealed partial class MainViewModel : ObservableObject
                 }
             }
             s.Stats = LogParser.Stats(install.Folder, DateTime.Today.AddDays(-(days - 1)));
+            // läuft der Dienst, zählt die Startzeit seines Prozesses (das Log nennt sie nur beim Start)
+            if (s.State == ServiceState.Running && install.ProcessStarted() is { } started) s.Stats.ServiceStarted = started;
             s.Startup = Install.Startup();
             s.Audit = AuditPolicy.LogonFailureAudited();
             s.Version = install.Version;
@@ -288,7 +294,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void OpenFolder()
     {
-        if (Directory.Exists(Install.Folder)) Process.Start(new ProcessStartInfo("explorer.exe", $"\"{Install.Folder}\"") { UseShellExecute = true });
+        if (Directory.Exists(Install.Folder)) Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), $"\"{Install.Folder}\"") { UseShellExecute = true });
     }
 
     /// <summary>Datei im Editor (Notepad) öffnen, z. B. die Override-Config für Einträge, die diese Oberfläche nicht kennt.</summary>
@@ -302,7 +308,7 @@ public sealed partial class MainViewModel : ObservableObject
             "log" => Install.LogFile,
             _ => file,
         };
-        if (File.Exists(path)) Process.Start(new ProcessStartInfo("notepad.exe", $"\"{path}\"") { UseShellExecute = true });
+        if (File.Exists(path)) Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "notepad.exe"), $"\"{path}\"") { UseShellExecute = true });
         else Show(L.T("Datei nicht gefunden: ", "File not found: ") + path, InfoBarSeverity.Warning);
     }
 }

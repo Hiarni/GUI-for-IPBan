@@ -109,8 +109,11 @@ public sealed partial class MainViewModel
         BansToday = L.T($"{today:N0} heute", $"{today:N0} today");
 
         var first = DateTime.Today.AddDays(-(Settings.StatsDays - 1));
+        // einmal je Tag zählen statt je Tag alle Ereignisse durchgehen (bei vielen Angriffen im UI-Thread spürbar)
+        var failDays = failures.CountBy(e => e.Time.Date).ToDictionary();
+        var banDays = bans.CountBy(e => e.Time.Date).ToDictionary();
         var perDay = Enumerable.Range(0, Settings.StatsDays).Select(i => first.AddDays(i))
-            .Select(d => (d, f: failures.Count(e => e.Time.Date == d), b: bans.Count(e => e.Time.Date == d))).ToList();
+            .Select(d => (d, f: failDays.GetValueOrDefault(d), b: banDays.GetValueOrDefault(d))).ToList();
         HasHistory = failures.Count + bans.Count > 0;
 
         // Mini-Verläufe je Kennzahl, jeder mit eigenem Maßstab

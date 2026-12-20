@@ -214,6 +214,45 @@ public sealed class CoreTests : IDisposable
         Assert.Single(stats.Events);
     }
 
+    /// <summary>Läuft der Dienst länger als der Zeitraum, stehen Start und eigene IP nur in einem älteren Archiv.</summary>
+    [Fact]
+    public void Own_ip_comes_from_an_older_archive_and_events_only_from_the_period()
+    {
+        var old = Path.Combine(_dir, "logfile1.txt");
+        File.WriteAllLines(old,
+        [
+            "2026-11-01 08:00:00.0000|WARN|IPBan|IPBan service started and initialized",
+            "2026-11-01 08:00:01.0000|INFO|IPBan|Local ip address: 192.168.50.10",
+            "2026-11-01 08:00:02.0000|INFO|IPBan|Remote ip address: 203.0.113.50",
+            "2026-11-01 09:00:00.0000|WARN|IPBan|Login failure: 45.1.2.9, admin, RDP, 1, , reason: x",
+        ]);
+        File.SetLastWriteTime(old, new DateTime(2026, 11, 1, 9, 0, 0));
+        var log = Path.Combine(_dir, "logfile.txt");
+        File.WriteAllLines(log, ["2026-12-18 10:00:00.0000|WARN|IPBan|Login failure: 45.1.2.3, admin, RDP, 1, , reason: x"]);
+        File.SetLastWriteTime(log, new DateTime(2026, 12, 18, 10, 0, 0));
+
+        var stats = LogParser.Stats(_dir, new DateTime(2026, 12, 1));
+        Assert.Equal(("203.0.113.50", "192.168.50.10"), (stats.PublicIp, stats.LocalIp));
+        Assert.Equal(new DateTime(2026, 11, 1, 8, 0, 0), stats.ServiceStarted);
+        Assert.Equal("45.1.2.3", Assert.Single(stats.Events).Ip);
+
+        // die laufende Datei wächst: das nächste Einlesen sieht die neue Zeile (Archive kommen aus dem Zwischenspeicher)
+        File.AppendAllLines(log, ["2026-12-18 10:05:00.0000|WARN|IPBan|Banning ip address: 45.1.2.3, user name: admin, config blacklisted: False, count: 5, extra info: , duration: 1.00:00:00"]);
+        File.SetLastWriteTime(log, new DateTime(2026, 12, 18, 10, 5, 0));
+        stats = LogParser.Stats(_dir, new DateTime(2026, 12, 1));
+        Assert.Equal([LogKind.Failure, LogKind.Ban], stats.Events.Select(e => e.Kind));
+
+        // ein längerer Zeitraum nimmt die Ereignisse des Archivs dazu, auch wenn es vorher ohne sie gelesen wurde
+        stats = LogParser.Stats(_dir, new DateTime(2026, 10, 1));
+        Assert.Equal(["45.1.2.9", "45.1.2.3", "45.1.2.3"], stats.Events.Select(e => e.Ip));
+    }
+
+    [Theory]
+    [InlineData(@"C:\Repo\app\src\GuiForIPBan.App\bin\Debug\net10.0-windows\GuiForIPBan.exe", true)]
+    [InlineData(@"C:\Repo\app\src\GuiForIPBan.App\bin\Release\net10.0-windows\win-x64\GuiForIPBan.exe", true)]
+    [InlineData(@"C:\Program Files\GUI for IPBan\GuiForIPBan.exe", false)]
+    public void Dev_build_is_recognised(string exe, bool dev) => Assert.Equal(dev, AppUpdate.IsDevBuild(exe));
+
     [Fact]
     public void Database_is_read_with_states_and_times()
     {

@@ -34,6 +34,27 @@ public sealed partial class MainViewModel
     public string LocalNet => Commands.IsIp(_stats.LocalIp) && !_stats.LocalIp.Contains(':')
         ? string.Join('.', _stats.LocalIp.Split('.')[..3]) + ".0/24" : "";
 
+    /// <summary>
+    /// Eigene Adressen aus dem Log merken und, wenn sie dort nicht mehr stehen (Dienst läuft länger, als Archive bleiben),
+    /// die zuletzt bekannten nehmen: sonst fiele der Schutz vor dem Sperren der eigenen IP still weg.
+    /// </summary>
+    private void RememberOwnIps()
+    {
+        var changed = false;
+        if (_stats.PublicIp.Length > 0) changed |= Remember(_stats.PublicIp, Settings.KnownPublicIp, v => Settings.KnownPublicIp = v);
+        else _stats.PublicIp = Settings.KnownPublicIp;
+        if (_stats.LocalIp.Length > 0) changed |= Remember(_stats.LocalIp, Settings.KnownLocalIp, v => Settings.KnownLocalIp = v);
+        else _stats.LocalIp = Settings.KnownLocalIp;
+        if (changed) SaveSettings();
+
+        static bool Remember(string seen, string known, Action<string> set)
+        {
+            if (seen == known || !Commands.IsIp(seen)) return false;
+            set(seen);
+            return true;
+        }
+    }
+
     private void ApplyConfig()
     {
         Fill(Whitelist, Config?.GetList("Whitelist") ?? []);

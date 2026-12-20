@@ -62,7 +62,6 @@ public partial class App : Application
         if (Environment.ProcessPath is { } exe)
         {
             AppUpdate.CleanupOld(exe);
-            InstallInfo.RefreshVersion(exe, VersionText);
             // nach einem Update über das Setup läuft dessen Datei beim Start noch kurz: später noch einmal aufräumen
             if (args.Contains("--nach-update"))
                 _ = Task.Delay(TimeSpan.FromMinutes(1)).ContinueWith(_ => AppUpdate.CleanupOld(exe), TaskScheduler.Default);

@@ -12,6 +12,24 @@
 
 </div>
 
+## 1.1.2
+
+- Much less load under heavy attack: older log files are read once instead of every minute
+
+<details>
+<summary><picture><img align="absmiddle" src="https://cdn.jsdelivr.net/gh/Hiarni/GUI-for-IPBan@main/docs/badges/fix-en-4.svg" alt="4 bug fixes – Show list"></picture></summary>
+
+<br>
+
+| Area | What is better now |
+|:--|:--|
+| <picture><img src="https://img.shields.io/badge/Own_IP-EF4444?style=flat-square" alt="Own IP"></picture> | Your own IP stays protected from being banned and the check “own IP on the whitelist” stays, even when IPBan runs longer without a restart than the evaluated period |
+| <picture><img src="https://img.shields.io/badge/Overview-3B82F6?style=flat-square" alt="Overview"></picture> | “running since” shows the real start of the service, even after weeks without a restart |
+| <picture><img src="https://img.shields.io/badge/Settings-F59E0B?style=flat-square" alt="Settings"></picture> | The note “installed” or “portable” follows the same rule as the update |
+| <picture><img src="https://img.shields.io/badge/Security-10B981?style=flat-square" alt="Security"></picture> | The app starts Windows tools (startup type, audit policy, editor, Explorer) by their full path |
+
+</details>
+
 ## 1.1.1
 
 - The portable version is a single EXE again, with no other files in the ZIP

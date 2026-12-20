@@ -21,15 +21,18 @@
 <table>
 <tr>
 <td width="50%"><img src="docs/screenshots/adressen.png" alt="Adressen"><br><sub><b>Adressen: sperren, entsperren, immer erlauben</b></sub></td>
-<td width="50%"><img src="docs/screenshots/regeln.png" alt="Regeln"><br><sub><b>Regeln in Klartext statt XML</b></sub></td>
-</tr>
-<tr>
 <td width="50%"><img src="docs/screenshots/listen.png" alt="Listen"><br><sub><b>Whitelist und Blacklist</b></sub></td>
-<td width="50%"><img src="docs/screenshots/protokoll.png" alt="Protokoll"><br><sub><b>Live-Protokoll mit Filtern</b></sub></td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/screenshots/regeln.png" alt="Regeln"><br><sub><b>Regeln in Klartext statt XML</b></sub></td>
+<td width="50%"><img src="docs/screenshots/quellen.png" alt="Quellen"><br><sub><b>Quellen: woran IPBan Angriffe erkennt</b></sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/protokoll.png" alt="Protokoll"><br><sub><b>Live-Protokoll mit Filtern</b></sub></td>
 <td width="50%"><img src="docs/screenshots/einstellungen.png" alt="Einstellungen"><br><sub><b>Einstellungen: Infobereich, Autostart, Update</b></sub></td>
-<td width="50%"><img src="docs/screenshots/infobereich.png" alt="Infobereich"><br><sub><b>Menü im Infobereich und Hinweis-Karten</b></sub></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img src="docs/screenshots/infobereich.png" alt="Infobereich" width="60%"><br><sub><b>Menü im Infobereich und Hinweis-Karten</b></sub></td>
 </tr>
 </table>
 

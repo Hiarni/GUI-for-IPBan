@@ -3,7 +3,7 @@
 ;   iscc /DAppVersion=1.1.1 /DSourceDir=..\publish-setup installer\GuiForIPBan.iss
 ; (publish-setup braucht GuiForIPBan.exe, die DLLs daneben und LICENSE.txt, siehe build.yml)
 ; Ergebnis: setup-out\GUI-for-IPBan-Setup.exe (der Workflow benennt sie mit Version um).
-; Die AppId ist fest (für Updates); dieselbe steht in app\src\GuiForIPBan.App\Services\InstallInfo.cs.
+; Die AppId ist fest: unter ihr findet Windows die Installation bei jedem Update wieder.
 ;
 ; Installiert nach "Programme" mit Administratorrechten, die nativen DLLs (WPF, SQLite) liegen neben der EXE statt im
 ; Temp-Ordner entpackt: nur dort ist der Autostart mit höchsten Rechten sicher. Updates aus dem Programm laden dieses

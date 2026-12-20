@@ -110,26 +110,70 @@ public static partial class LogParser
         }
     }
 
+    /// <summary>Was eine Datei beiträgt. Archive ändern sich nicht mehr: sie werden nur einmal gelesen, nicht bei jedem Auffrischen.</summary>
+    private sealed record FileSummary(long Length, DateTime Written, bool WithEvents, List<LogLine> Events, DateTime? Started, string LocalIp, string PublicIp);
+
+    private static readonly Dictionary<string, FileSummary> Cache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Lock CacheLock = new();
+
+    private static FileSummary Summarize(string file, bool withEvents)
+    {
+        // Größe und Zeit vor dem Lesen: wächst die Datei währenddessen, wird sie beim nächsten Mal neu gelesen
+        var info = new FileInfo(file);
+        lock (CacheLock)
+        {
+            if (Cache.TryGetValue(file, out var c) && c.Length == info.Length && c.Written == info.LastWriteTimeUtc && (c.WithEvents || !withEvents)) return c;
+        }
+        DateTime? started = null;
+        string local = "", remote = "";
+        var events = new List<LogLine>();
+        foreach (var l in ReadFile(file))
+        {
+            // jeweils die letzte Angabe der Datei gilt (der jüngste Start)
+            if (l.Text.StartsWith("IPBan service started", StringComparison.Ordinal)) started = l.Time;
+            else if (l.Text.StartsWith("Local ip address: ", StringComparison.Ordinal)) local = l.Text[18..].Trim();
+            else if (l.Text.StartsWith("Remote ip address: ", StringComparison.Ordinal)) remote = l.Text[19..].Trim();
+            if (withEvents && l.Kind is not LogKind.Other) events.Add(l with { Text = "" });
+        }
+        var sum = new FileSummary(info.Length, info.LastWriteTimeUtc, withEvents, events, started, local, remote);
+        lock (CacheLock) Cache[file] = sum;
+        return sum;
+    }
+
+    /// <summary>
+    /// Ereignisse seit <paramref name="since"/>. Startzeit und eigene Adressen schreibt IPBan nur beim Start ins Log: dafür auch
+    /// ältere Archive lesen, vom neuesten rückwärts, bis alles gefunden ist (sonst fehlten sie, wenn der Dienst länger läuft
+    /// als der Zeitraum).
+    /// </summary>
     public static LogStats Stats(string folder, DateTime since)
     {
         var stats = new LogStats();
-        foreach (var file in Files(folder, since))
+        var files = Files(folder, DateTime.MinValue);
+        lock (CacheLock)
         {
-            List<LogLine> lines;
-            try { lines = ReadFile(file); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
-            foreach (var l in lines)
-            {
-                if (l.Text.StartsWith("IPBan service started", StringComparison.Ordinal)) stats.ServiceStarted = l.Time;
-                else if (l.Text.StartsWith("Local ip address: ", StringComparison.Ordinal)) stats.LocalIp = l.Text[18..].Trim();
-                else if (l.Text.StartsWith("Remote ip address: ", StringComparison.Ordinal)) stats.PublicIp = l.Text[19..].Trim();
-                if (l.Time >= since && l.Kind is not LogKind.Other) stats.Events.Add(l with { Text = "" });
-            }
+            // umbenannte oder gelöschte Dateien vergessen (NLog verschiebt beim Archivieren)
+            var dir = Path.TrimEndingDirectorySeparator(folder);
+            foreach (var gone in Cache.Keys.Where(k => string.Equals(Path.GetDirectoryName(k), dir, StringComparison.OrdinalIgnoreCase) && !files.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList())
+                Cache.Remove(gone);
         }
-        // stabil sortieren: Zeilen mit gleicher Zeit (Fehlversuch, dann Sperre) behalten die Reihenfolge der Datei
-        var sorted = stats.Events.OrderBy(e => e.Time).ToList();
-        stats.Events.Clear();
-        stats.Events.AddRange(sorted);
+        var chunks = new List<List<LogLine>>();
+        for (var i = files.Count - 1; i >= 0; i--)
+        {
+            bool inRange;
+            try { inRange = File.GetLastWriteTime(files[i]) >= since; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+            if (!inRange && stats.ServiceStarted is not null && stats.LocalIp.Length > 0 && stats.PublicIp.Length > 0) break;
+            FileSummary sum;
+            try { sum = Summarize(files[i], inRange); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+            stats.ServiceStarted ??= sum.Started;
+            if (stats.LocalIp.Length == 0) stats.LocalIp = sum.LocalIp;
+            if (stats.PublicIp.Length == 0) stats.PublicIp = sum.PublicIp;
+            if (inRange) chunks.Add(sum.Events);
+        }
+        // älteste Datei zuerst, dann stabil sortieren: Zeilen mit gleicher Zeit (Fehlversuch, dann Sperre) behalten die Reihenfolge der Datei
+        chunks.Reverse();
+        stats.Events.AddRange(chunks.SelectMany(c => c).Where(e => e.Time >= since).OrderBy(e => e.Time));
         return stats;
     }
 }

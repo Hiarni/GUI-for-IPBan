@@ -47,7 +47,7 @@ public static partial class AuditPolicy
     /// <summary>Schaltet „Anmelden: Fehler“ ein (Erfolg bleibt, wie er ist). Fehlertext oder null.</summary>
     public static async Task<string?> EnableLogonFailureAsync()
     {
-        var psi = new ProcessStartInfo("auditpol.exe", $"/set /subcategory:{{{Logon}}} /failure:enable")
+        var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "auditpol.exe"), $"/set /subcategory:{{{Logon}}} /failure:enable")
         {
             CreateNoWindow = true,
             UseShellExecute = false,

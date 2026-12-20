@@ -101,6 +101,10 @@ public static partial class AppUpdate
     public static bool IsInstalled(string exePath) =>
         Path.GetDirectoryName(exePath) is { Length: > 0 } dir && File.Exists(Path.Combine(dir, "unins000.exe"));
 
+    /// <summary>Entwicklungsfassung aus bin\Debug oder bin\Release: aktualisiert sich nicht und kommt nie in den Autostart.</summary>
+    public static bool IsDevBuild(string exePath) =>
+        exePath.Contains(@"\bin\Debug\", StringComparison.OrdinalIgnoreCase) || exePath.Contains(@"\bin\Release\", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>
     /// Lädt das Setup in den Programmordner (dort dürfen nur Administratoren schreiben), prüft Signatur, Prüfsumme und Version.
     /// Gibt den Pfad zurück; <see cref="RunSetup"/> spielt es dann still ein.

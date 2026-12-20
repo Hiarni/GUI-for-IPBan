@@ -12,6 +12,24 @@
 
 </div>
 
+## 1.1.2
+
+- Deutlich weniger Last bei vielen Angriffen: ältere Logdateien liest das Programm nur noch einmal statt jede Minute
+
+<details>
+<summary><picture><img align="absmiddle" src="https://cdn.jsdelivr.net/gh/Hiarni/GUI-for-IPBan@main/docs/badges/fix-de-4.svg" alt="4 Fehlerbehebungen – Liste anzeigen"></picture></summary>
+
+<br>
+
+| Bereich | Was jetzt besser ist |
+|:--|:--|
+| <picture><img src="https://img.shields.io/badge/Eigene_IP-EF4444?style=flat-square" alt="Eigene IP"></picture> | Die eigene IP bleibt vor dem Sperren geschützt und die Prüfung „eigene IP auf der Whitelist“ bleibt da, auch wenn IPBan länger ohne Neustart läuft als der ausgewertete Zeitraum |
+| <picture><img src="https://img.shields.io/badge/%C3%9Cbersicht-3B82F6?style=flat-square" alt="Übersicht"></picture> | „läuft seit“ zeigt den echten Start des Dienstes, auch nach Wochen ohne Neustart |
+| <picture><img src="https://img.shields.io/badge/Einstellungen-F59E0B?style=flat-square" alt="Einstellungen"></picture> | Der Hinweis „installiert“ oder „portabel“ folgt derselben Regel wie das Update |
+| <picture><img src="https://img.shields.io/badge/Sicherheit-10B981?style=flat-square" alt="Sicherheit"></picture> | Windows-Werkzeuge (Startart, Überwachungsrichtlinie, Editor, Explorer) startet das Programm mit vollem Pfad |
+
+</details>
+
 ## 1.1.1
 
 - Die portable Fassung ist wieder eine einzelne EXE ohne weitere Dateien in der ZIP

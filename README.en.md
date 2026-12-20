@@ -21,15 +21,18 @@ Overview with live ticker · Ban and unban · Whitelist and blacklist · Rules i
 <table>
 <tr>
 <td width="50%"><img src="docs/screenshots/adressen.png" alt="Addresses"><br><sub><b>Addresses: ban, unban, always allow</b></sub></td>
-<td width="50%"><img src="docs/screenshots/regeln.png" alt="Rules"><br><sub><b>Rules in plain words instead of XML</b></sub></td>
-</tr>
-<tr>
 <td width="50%"><img src="docs/screenshots/listen.png" alt="Lists"><br><sub><b>Whitelist and blacklist</b></sub></td>
-<td width="50%"><img src="docs/screenshots/protokoll.png" alt="Log"><br><sub><b>Live log with filters</b></sub></td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/screenshots/regeln.png" alt="Rules"><br><sub><b>Rules in plain words instead of XML</b></sub></td>
+<td width="50%"><img src="docs/screenshots/quellen.png" alt="Sources"><br><sub><b>Sources: how IPBan spots attacks</b></sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/protokoll.png" alt="Log"><br><sub><b>Live log with filters</b></sub></td>
 <td width="50%"><img src="docs/screenshots/einstellungen.png" alt="Settings"><br><sub><b>Settings: notification area, autostart, update</b></sub></td>
-<td width="50%"><img src="docs/screenshots/infobereich.png" alt="Notification area"><br><sub><b>Notification area menu and notification cards</b></sub></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img src="docs/screenshots/infobereich.png" alt="Notification area" width="60%"><br><sub><b>Notification area menu and notification cards</b></sub></td>
 </tr>
 </table>
 
