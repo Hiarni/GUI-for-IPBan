@@ -1,0 +1,204 @@
+name: Build
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versionsnummer fuer ein Release, z.B. v1.0.0 (leer = nur bauen)'
+        required: false
+        default: ''
+
+# Ein neuer Push bricht den alten Lauf desselben Zweigs ab; Tag-Builds und Releases von Hand laufen immer zu Ende.
+concurrency:
+  group: build-${{ github.ref }}-${{ inputs.version || 'ci' }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') && !inputs.version }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 'true'
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Versionsnummer pruefen (Tag oder Eingabe muss zur Version im Projekt passen)
+        id: version
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.version != ''
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version != '' && inputs.version || github.ref_name }}
+        run: |
+          $tag = $env:VERSION
+          if (-not ($tag -match '^v(\d+\.\d+\.\d+)(-[0-9A-Za-z][0-9A-Za-z.-]*)?$')) { throw "Versionsnummer '$tag' passt nicht zum Muster vX.Y.Z oder vX.Y.Z-zusatz" }
+          $ver = $tag.Substring(1)
+          $base = $Matches[1]
+          [xml]$proj = Get-Content 'app/src/GuiForIPBan.App/GuiForIPBan.App.csproj' -Raw -Encoding utf8
+          $projVer = @($proj.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ }) | Select-Object -First 1
+          if (-not $projVer) { throw 'Keine <Version> in GuiForIPBan.App.csproj' }
+          if ($ver -ne $projVer -and $base -ne $projVer) { throw "Tag $tag passt nicht zur Version $projVer in GuiForIPBan.App.csproj" }
+          $pre = if ($tag.Contains('-')) { 'true' } else { 'false' }
+          "version=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "prerelease=$pre" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "Version $tag passt zu $projVer (Vorabversion: $pre)"
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Kern testen
+        timeout-minutes: 45
+        run: dotnet test app/tests/GuiForIPBan.Core.Tests -c Release --logger "console;verbosity=normal" --blame-hang-timeout 15m --blame-hang-dump-type none
+
+      - name: Programm bauen (eine EXE, ohne Installation)
+        timeout-minutes: 20
+        run: >
+          dotnet publish app/src/GuiForIPBan.App -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+
+      - name: ZIP packen (portable Fassung)
+        shell: pwsh
+        run: |
+          Copy-Item 'LICENSE' 'publish\LICENSE.txt'
+          # Die nativen DLLs (WPF, SQLite) liegen neben der EXE statt im Temp-Ordner entpackt: so lädt auch der Autostart
+          # mit Adminrechten nur Dateien aus dem Programmordner, die allein Administratoren ändern können.
+          $files = @('publish\GuiForIPBan.exe', 'publish\LICENSE.txt') + (Get-ChildItem 'publish\*.dll' | ForEach-Object FullName)
+          Compress-Archive -Path $files -DestinationPath 'GUI-for-IPBan.zip' -CompressionLevel Optimal
+          Get-Item 'publish\GuiForIPBan.exe', 'GUI-for-IPBan.zip' | Format-Table Name, Length
+
+      - name: Setup bauen (Inno Setup, Installation nach Programme)
+        shell: pwsh
+        run: |
+          $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup --no-progress -y | Out-Null
+            $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) { throw 'Inno Setup (ISCC.exe) nicht gefunden' }
+          [xml]$proj = Get-Content 'app/src/GuiForIPBan.App/GuiForIPBan.App.csproj' -Raw -Encoding utf8
+          $ver = @($proj.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ }) | Select-Object -First 1
+          & $iscc "/DAppVersion=$ver" "/DSourceDir=..\publish" 'installer\GuiForIPBan.iss'
+          if ($LASTEXITCODE -ne 0) { throw "ISCC scheiterte (Exit-Code $LASTEXITCODE)" }
+          Get-Item 'setup-out\GUI-for-IPBan-Setup.exe' | Format-Table Name, Length
+
+      # Fuer ein Release muessen Setup und ZIP ankommen (der Release-Job holt sie hier ab), sonst darf das Hochladen scheitern.
+      - uses: actions/upload-artifact@v7
+        continue-on-error: ${{ steps.version.outputs.version == '' }}
+        with:
+          name: GUI-for-IPBan
+          path: |
+            GUI-for-IPBan.zip
+            setup-out/GUI-for-IPBan-Setup.exe
+          if-no-files-found: error
+          retention-days: 7
+
+
+  release:
+    needs: windows
+    if: needs.windows.outputs.version != ''
+    runs-on: windows-latest
+    timeout-minutes: 15
+    # Nur hier Schreibrecht: Release anlegen bzw. die Datei ersetzen.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: GUI-for-IPBan
+
+      - name: Release mit der EXE anlegen (Versions-Tag oder Eingabe beim manuellen Start)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.windows.outputs.version }}
+          PRERELEASE: ${{ needs.windows.outputs.prerelease }}
+        run: |
+          # Notizen aus CHANGELOG.md (Deutsch) und CHANGELOG.en.md (Englisch), Abschnitt "## X.Y.Z"
+          $ver = $env:VERSION -replace '^v', ''
+          # Hauptpunkte ("- ") und den aufklappbaren Block <details> ... </details> mit den Fehlerbehebungen
+          function Get-Section($file) {
+            $on = $false; $d = $false
+            foreach ($line in Get-Content $file -Encoding utf8) {
+              if ($line -match '^## ') { $on = ($line.Trim() -eq "## $ver"); continue }
+              if ($on -and $line -match '^<details>') { $d = $true }
+              if ($on -and -not $d -and $line -match '^- ') { $line -replace '^- ', '* ' }
+              if ($on -and $line -match '^</details>') { $d = $false }
+            }
+          }
+          function Get-FixBlock($file) {
+            $on = $false; $d = $false
+            foreach ($line in Get-Content $file -Encoding utf8) {
+              if ($line -match '^## ') { $on = ($line.Trim() -eq "## $ver"); continue }
+              if ($on -and $line -match '^<details>') { $d = $true }
+              if ($on -and $d) { $line }
+              if ($on -and $line -match '^</details>') { $d = $false }
+            }
+          }
+          function Get-Fixes($block) { if ($block.Count -gt 0) { $block; '' } }
+          $de = @(Get-Section 'CHANGELOG.md')
+          $en = @(Get-Section 'CHANGELOG.en.md')
+          $defix = @(Get-FixBlock 'CHANGELOG.md')
+          $enfix = @(Get-FixBlock 'CHANGELOG.en.md')
+          $rows = { param($b) @($b | Where-Object { $_ -match '^\| <' }).Count }
+          # Eine Version darf auch nur Fehlerbehebungen haben (nur der <details>-Block, kein Hauptpunkt)
+          if (($de.Count -eq 0 -and (& $rows $defix) -eq 0) -or $de.Count -ne $en.Count -or (& $rows $defix) -ne (& $rows $enfix)) {
+            Write-Output "::error::$ver fehlt in CHANGELOG.md/CHANGELOG.en.md oder die Punkte passen nicht zusammen."
+            exit 1
+          }
+          $url = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/blob/main"
+          $zip = "GUI-for-IPBan-$env:VERSION.zip"
+          Copy-Item 'GUI-for-IPBan.zip' $zip
+          $setup = "GUI-for-IPBan-Setup-$env:VERSION.exe"
+          Copy-Item 'setup-out/GUI-for-IPBan-Setup.exe' $setup
+          # Prüfsummen in die Notizen: das Signier-Werkzeug vergleicht sie mit den Dateien, bevor es signiert
+          $hs = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          $hz = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          $notes = @(
+            '### <img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e9-1f1ea.svg" width="18" alt="DE"> Deutsch', ''
+            $de
+            ''
+            Get-Fixes $defix
+            "**Setup** (empfohlen): ``GUI-for-IPBan-Setup-$env:VERSION.exe`` ausführen, installiert in den Ordner Programme, mit Startmenü-Eintrag und Deinstallation; nur so geht der Autostart. **Portabel**: ``GUI-for-IPBan-$env:VERSION.zip`` entpacken und ``GuiForIPBan.exe`` starten. Braucht ein installiertes [IPBan](https://github.com/DigitalRuby/IPBan) und Administratorrechte, kein .NET. Nicht mit DigitalRuby verbunden.", ''
+            '### <img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ec-1f1e7.svg" width="18" alt="GB"> English', ''
+            $en
+            ''
+            Get-Fixes $enfix
+            "**Setup** (recommended): run ``GUI-for-IPBan-Setup-$env:VERSION.exe``, installs to Program Files, with a Start menu entry and uninstaller; autostart only works this way. **Portable**: unzip ``GUI-for-IPBan-$env:VERSION.zip`` and run ``GuiForIPBan.exe``. Needs an installed [IPBan](https://github.com/DigitalRuby/IPBan) and administrator rights, no .NET. Not affiliated with DigitalRuby.", ''
+            '<!--'
+            for ($i = 0; $i -lt $de.Count; $i++) { '- ' + ($de[$i] -replace '^\* ', '') + ' · ' + ($en[$i] -replace '^\* ', '') }
+            '-->', ''
+            '---', ''
+            '| Datei / File | SHA-256 |', '|---|---|'
+            "| ``$setup`` | ``$hs`` |"
+            "| ``$zip`` | ``$hz`` |", ''
+            "<img src='https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e9-1f1ea.svg' width='18' alt='DE'> [Einrichtung]($url/README.md) · [Alle Änderungen]($url/CHANGELOG.md) &nbsp;·&nbsp; <img src='https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ec-1f1e7.svg' width='18' alt='GB'> [Setup]($url/README.en.md) · [Changelog]($url/CHANGELOG.en.md)"
+          ) -join "`n"
+          [IO.File]::WriteAllText((Join-Path $PWD 'notes.md'), $notes, [Text.UTF8Encoding]::new($false))
+          # Das Release entsteht als Entwurf: veröffentlicht wird es erst, wenn die Prüfsummen am PC des Entwicklers
+          # signiert sind (GitHub-Tools\release-signing). Ohne Signatur nimmt die App das Update nicht an.
+          # Gibt es das Release schon (erneuter Lauf), Dateien ersetzen, Notizen erneuern und zurück auf Entwurf; der Tag bleibt.
+          $PSNativeCommandUseErrorActionPreference = $false
+          gh release view "$env:VERSION" --json tagName 2>&1 | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload "$env:VERSION" $setup $zip --clobber
+            if ($LASTEXITCODE -eq 0) { gh release edit "$env:VERSION" --notes-file notes.md --draft=true }
+          } else {
+            $extra = @()
+            if ($env:PRERELEASE -eq 'true') { $extra += '--prerelease' }
+            gh release create "$env:VERSION" $setup $zip --draft --target "${{ github.sha }}" --title "GUI for IPBan $env:VERSION" --notes-file notes.md @extra
+          }
+          if ($LASTEXITCODE -ne 0) { throw "gh release scheiterte (Exit-Code $LASTEXITCODE)" }

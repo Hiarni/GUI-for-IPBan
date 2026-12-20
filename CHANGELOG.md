@@ -12,6 +12,25 @@
 
 </div>
 
+## 1.1.0
+
+- Programm-Update in den Einstellungen: prüft GitHub, zeigt die Neuerungen und installiert nur Pakete mit gültiger Signatur; der Changelog ist eingebaut und aufklappbar
+- Symbol im Infobereich mit dem Zustand von IPBan, Menü und auf Wunsch Hinweisen bei neuen Sperren; Schließen und Minimieren legen das Fenster wahlweise dorthin
+- Mit Windows starten, auf Wunsch nur im Infobereich, ohne UAC-Abfrage über die Aufgabenplanung
+- Setup zum Installieren nach Programme, mit Startmenü-Eintrag und Entfernen über Windows-Einstellungen → Apps; die ZIP bleibt als portable Fassung
+- Steht jetzt unter der MIT-Lizenz
+
+<details>
+<summary><picture><img align="absmiddle" src="https://cdn.jsdelivr.net/gh/Hiarni/GUI-for-IPBan@main/docs/badges/fix-de-1.svg" alt="1 Fehlerbehebung – Liste anzeigen"></picture></summary>
+
+<br>
+
+| Bereich | Was jetzt besser ist |
+|:--|:--|
+| <picture><img src="https://img.shields.io/badge/Men%C3%BCs-8B5CF6?style=flat-square" alt="Menüs"></picture> | Rechtsklick-Menüs auf den Seiten Adressen und Protokoll erscheinen im Stil des Programms statt hell im Windows-Standard |
+
+</details>
+
 ## 1.0.0
 
 - Erste Version: Oberfläche für IPBan unter Windows, nutzt nur die Wege, die IPBan selbst vorsieht

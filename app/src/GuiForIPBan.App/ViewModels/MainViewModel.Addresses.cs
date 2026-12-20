@@ -236,6 +236,7 @@ public sealed partial class MainViewModel
         try
         {
             Commands.Ban(Install.Folder, ips);
+            MarkOwnBans(ips);
             var set = ips.ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var r in Rows.Where(r => set.Contains(r.Ip))) r.Pending = L.T("Wird gesperrt …", "Banning …");
             Show(L.T($"Wird {CycleText} gesperrt.", $"Gets banned {CycleText}.") + note, note.Length > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Success);

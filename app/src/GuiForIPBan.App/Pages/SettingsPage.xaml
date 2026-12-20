@@ -12,53 +12,162 @@
         <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
             <Setter Property="Width" Value="240" />
         </Style>
+        <!-- Kopfzeilen des Changelogs zum Auf- und Zuklappen (wie Gimbo Wall und Covery) -->
+        <Style x:Key="ChangelogHeaderButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Padding="6,5" Background="Transparent" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Page.Resources>
-    <ScrollViewer b:Wheel.ScrollPage="True" VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="{StaticResource PageNarrow}" Margin="24,16,24,24">
+    <Grid Margin="24,16,24,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel MaxWidth="{StaticResource PageNarrow}" Margin="0,0,12,0">
             <TextBlock Style="{StaticResource PageTitle}" Text="{l:T 'Einstellungen', 'Settings'}" />
-            <TextBlock Margin="0,4,0,8" Style="{StaticResource Muted}" Text="{l:T 'Gelten nur für diese Oberfläche. Was IPBan selbst tut, steht unter Regeln.', 'Apply to this app only. What IPBan itself does is under Rules.'}" />
-            <ui:InfoBar Margin="0,4,0,0" IsClosable="True" IsOpen="{Binding NoticeOpen, Mode=TwoWay}" Message="{Binding Notice}" Severity="{Binding NoticeSeverity}" />
-
-            <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Aussehen', 'Appearance'}" />
-            <c:SettingGroup>
-                <c:SettingCard Header="{l:T 'Sprache', 'Language'}" Description="{l:T 'Wechselt beim nächsten Start.', 'Changes on the next start.'}" Icon="LocalLanguage24">
-                    <ComboBox DisplayMemberPath="Label" SelectedValuePath="Value" ItemsSource="{Binding LanguageChoices}" SelectedValue="{Binding LanguageValue}" />
-                </c:SettingCard>
-                <c:SettingCard Header="{l:T 'Design', 'Theme'}" Icon="DarkTheme24">
-                    <ComboBox DisplayMemberPath="Label" SelectedValuePath="Value" ItemsSource="{Binding ThemeChoices}" SelectedValue="{Binding ThemeValue}" />
-                </c:SettingCard>
-                <c:SettingCard Header="{l:T 'Fenstergröße', 'Window size'}" Description="{l:T 'Größe und Lage merkt sich das Programm von selbst. Zurücksetzen stellt die ursprüngliche Größe wieder her, mittig auf dem Bildschirm.', 'The app remembers size and position by itself. Reset restores the original size, centred on the screen.'}" Icon="ArrowMaximize24">
-                    <ui:Button Command="{Binding ResetWindowCommand}" Content="{l:T 'Zurücksetzen', 'Reset'}" Icon="{ui:SymbolIcon ArrowReset24}" />
-                </c:SettingCard>
-            </c:SettingGroup>
-
-            <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Auswertung', 'Statistics'}" />
-            <c:SettingGroup>
-                <c:SettingCard Header="{l:T 'Zeitraum der Übersicht', 'Overview period'}" Description="{l:T 'Wie viele Tage Verlauf, Zahlen und Ranglisten aus dem IPBan-Protokoll zeigen. IPBan hebt die Protokolle der letzten 30 Tage auf.', 'How many days history, numbers and rankings show from the IPBan log. IPBan keeps the logs of the last 30 days.'}" Icon="CalendarLtr24">
-                    <ComboBox DisplayMemberPath="Label" SelectedValuePath="Value" ItemsSource="{Binding StatsChoices}" SelectedValue="{Binding StatsValue}" />
-                </c:SettingCard>
-            </c:SettingGroup>
-
-            <TextBlock Style="{StaticResource GroupTitle}" Text="IPBan" />
-            <c:SettingGroup>
-                <c:SettingCard Header="{l:T 'IPBan-Ordner', 'IPBan folder'}" Description="{Binding FolderText}" Icon="Folder24">
-                    <WrapPanel>
-                        <ui:Button Margin="0,0,8,0" Command="{Binding AutoFolderCommand}" Content="{l:T 'Automatisch', 'Automatic'}" ToolTip="{l:T 'Den Ordner aus dem Windows-Dienst nehmen', 'Take the folder from the Windows service'}" />
-                        <ui:Button Command="{Binding PickFolderCommand}" Content="{l:T 'Wählen …', 'Choose …'}" Icon="{ui:SymbolIcon FolderOpen24}" />
-                    </WrapPanel>
-                </c:SettingCard>
-                <c:SettingCard Header="{l:T 'IPBan auf GitHub', 'IPBan on GitHub'}" Description="{l:T 'Quelle, Neuerungen und Anleitung von IPBan (DigitalRuby).', 'Source, releases and docs of IPBan (DigitalRuby).'}" Icon="Open24">
-                    <WrapPanel>
-                        <ui:Button Margin="0,0,8,0" Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/DigitalRuby/IPBan/releases" Content="{l:T 'Versionen', 'Releases'}" />
-                        <ui:Button Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/DigitalRuby/IPBan/wiki" Content="Wiki" />
-                    </WrapPanel>
-                </c:SettingCard>
-            </c:SettingGroup>
-
-            <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Info', 'About'}" />
-            <c:SettingGroup>
-                <c:SettingCard Header="{l:T 'GUI für IPBan', 'GUI for IPBan'}" Description="{Binding AboutText}" Icon="Info24" />
-            </c:SettingGroup>
+            <TextBlock Margin="0,4,0,0" Style="{StaticResource Muted}" Text="{l:T 'Gelten nur für diese Oberfläche und werden sofort gespeichert. Was IPBan selbst tut, steht unter Regeln.', 'Apply to this app only and are saved immediately. What IPBan itself does is under Rules.'}" />
         </StackPanel>
-    </ScrollViewer>
+        <StackPanel Grid.Row="1" MaxWidth="{StaticResource PageNarrow}" Margin="0,4,12,4">
+            <ui:InfoBar IsClosable="True" IsOpen="{Binding NoticeOpen, Mode=TwoWay}" Message="{Binding Notice}" Severity="{Binding NoticeSeverity}" />
+        </StackPanel>
+        <TabControl x:Name="Tabs" Grid.Row="2" Margin="0,8,0,0" Padding="0,0,12,0" Style="{StaticResource PageTabs}" Tag="{StaticResource PageNarrow}">
+
+            <TabItem Header="{l:T 'Allgemein', 'General'}">
+                <ScrollViewer b:Wheel.ScrollPage="True" VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="{StaticResource PageNarrow}" Margin="0,4,12,24">
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Aussehen', 'Appearance'}" />
+                        <c:SettingGroup>
+                            <c:SettingCard Header="{l:T 'Sprache', 'Language'}" Description="{l:T 'Wechselt beim nächsten Start.', 'Changes on the next start.'}" Icon="LocalLanguage24">
+                                <ComboBox DisplayMemberPath="Label" SelectedValuePath="Value" ItemsSource="{Binding LanguageChoices}" SelectedValue="{Binding LanguageValue}" />
+                            </c:SettingCard>
+                            <c:SettingCard Header="{l:T 'Design', 'Theme'}" Icon="DarkTheme24">
+                                <ComboBox DisplayMemberPath="Label" SelectedValuePath="Value" ItemsSource="{Binding ThemeChoices}" SelectedValue="{Binding ThemeValue}" />
+                            </c:SettingCard>
+                            <c:SettingCard Header="{l:T 'Fenstergröße', 'Window size'}" Description="{l:T 'Größe und Lage merkt sich das Programm von selbst. Zurücksetzen stellt die ursprüngliche Größe wieder her, mittig auf dem Bildschirm.', 'The app remembers size and position by itself. Reset restores the original size, centred on the screen.'}" Icon="ArrowMaximize24">
+                                <ui:Button Command="{Binding ResetWindowCommand}" Content="{l:T 'Zurücksetzen', 'Reset'}" Icon="{ui:SymbolIcon ArrowReset24}" />
+                            </c:SettingCard>
+                        </c:SettingGroup>
+
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Infobereich', 'Notification area'}" />
+                        <c:SettingGroup>
+                            <c:SettingCard Header="{l:T 'Symbol im Infobereich', 'Icon in the notification area'}" Description="{l:T 'Unten rechts neben der Uhr. Klick öffnet das Fenster, Rechtsklick zeigt den Zustand von IPBan und ein Menü. Ein gelber oder roter Punkt am Symbol heißt: IPBan schützt gerade nicht.', 'Bottom right next to the clock. A click opens the window, a right-click shows the state of IPBan and a menu. A yellow or red dot on the icon means IPBan is not protecting right now.'}" Icon="Pin24">
+                                <ui:ToggleSwitch IsChecked="{Binding ShowTrayIcon}" />
+                            </c:SettingCard>
+                            <c:SettingCard Header="{l:T 'Schließen legt in den Infobereich', 'Close to the notification area'}" Description="{l:T 'Das Kreuz versteckt das Fenster nur. Beenden über Rechtsklick auf das Symbol → Beenden.', 'The cross only hides the window. Exit with a right-click on the icon → Exit.'}" Icon="Dismiss24" IsEnabled="{Binding ShowTrayIcon}">
+                                <ui:ToggleSwitch IsChecked="{Binding CloseToTray}" />
+                            </c:SettingCard>
+                            <c:SettingCard Header="{l:T 'Minimieren legt in den Infobereich', 'Minimize to the notification area'}" Description="{l:T 'Statt in der Taskleiste liegt das Fenster dann nur als Symbol neben der Uhr.', 'Instead of the taskbar the window then only sits as an icon next to the clock.'}" Icon="ArrowMinimize24" IsEnabled="{Binding ShowTrayIcon}">
+                                <ui:ToggleSwitch IsChecked="{Binding MinimizeToTray}" />
+                            </c:SettingCard>
+                            <c:SettingCard Header="{l:T 'Hinweis bei neuen Sperren', 'Notify about new bans'}" Description="{l:T 'Eine kleine Karte unten rechts, wenn IPBan eine Adresse sperrt oder der Dienst stehen bleibt. Kommt nur, solange GUI für IPBan läuft.', 'A small card at the bottom right when IPBan bans an address or the service stops. Only while GUI for IPBan is running.'}" Icon="Alert24">
+                                <ui:ToggleSwitch IsChecked="{Binding NotifyBans}" />
+                            </c:SettingCard>
+                        </c:SettingGroup>
+
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Start', 'Startup'}" />
+                        <c:SettingGroup>
+                            <c:SettingCard Header="{l:T 'Mit Windows starten', 'Start with Windows'}" Description="{Binding AutostartText}" Icon="Power24">
+                                <ui:ToggleSwitch IsChecked="{Binding AutostartSwitch}" />
+                            </c:SettingCard>
+                            <c:SettingCard Header="{l:T 'Minimiert starten', 'Start minimized'}" Description="{l:T 'Beim Autostart nur das Symbol im Infobereich, ohne Fenster.', 'At autostart only the icon in the notification area, without a window.'}" Icon="ArrowMinimize24" IsEnabled="{Binding AutostartOn}">
+                                <ui:ToggleSwitch IsChecked="{Binding StartMinimized}" />
+                            </c:SettingCard>
+                        </c:SettingGroup>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="{l:T 'Programm', 'App'}">
+                <ScrollViewer b:Wheel.ScrollPage="True" VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="{StaticResource PageNarrow}" Margin="0,4,12,24">
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Programm-Update', 'App update'}" />
+                        <c:SettingGroup>
+                            <c:SettingCard Header="{Binding VersionLine}" Description="{Binding UpdateText}" Icon="Info24">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Margin="0,0,12,0" Style="{StaticResource Chip}" Tag="{Binding UpdateTone}" Visibility="{Binding UpdateBadge, Converter={StaticResource TextVis}}">
+                                        <TextBlock Text="{Binding UpdateBadge}" />
+                                    </Border>
+                                    <ui:Button Margin="0,0,8,0" Command="{Binding CheckUpdateNowCommand}" Content="{l:T 'Jetzt prüfen', 'Check now'}" Icon="{ui:SymbolIcon ArrowSync24}" Visibility="{Binding UpdateReady, Converter={StaticResource NotVis}}" />
+                                    <ui:Button Appearance="Primary" Command="{Binding InstallUpdateCommand}" Content="{l:T 'Jetzt aktualisieren', 'Update now'}" Icon="{ui:SymbolIcon ArrowDownload24}" Visibility="{Binding UpdateReady, Converter={StaticResource Vis}}" />
+                                </StackPanel>
+                            </c:SettingCard>
+                            <c:SettingCard Header="{l:T 'Wie aktualisieren', 'How to update'}" Description="{l:T 'Fragt nur GitHub nach der neuesten Version, beim Start und alle 6 Stunden. Installiert wird nur ein Paket mit gültiger Signatur; danach startet das Programm neu.', 'Only asks GitHub for the latest version, at startup and every 6 hours. Only a package with a valid signature is installed; the app then restarts.'}" Icon="ArrowSync24">
+                                <ComboBox DisplayMemberPath="Label" SelectedValuePath="Value" ItemsSource="{Binding UpdateChoices}" SelectedValue="{Binding UpdateValue}" />
+                            </c:SettingCard>
+                        </c:SettingGroup>
+                        <!-- Neuerungen des gefundenen Updates in einer Akzent-Karte (wie Gimbo Wall) -->
+                        <Border Margin="0,8,0,0" Padding="16,12" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource AccentFillColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Visibility="{Binding HasUpdateNews, Converter={StaticResource Vis}}">
+                            <StackPanel>
+                                <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Text="{Binding UpdateNewsTitle}" TextWrapping="Wrap" />
+                                <TextBlock Margin="0,4,0,0" FontSize="12.5" LineHeight="20" Text="{Binding UpdateNews}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Änderungen', 'Changelog'}" />
+                        <Border Padding="12,8" Style="{StaticResource Card}">
+                            <!-- füllt BuildChangelog aus dem eingebauten Changelog -->
+                            <StackPanel x:Name="ChangelogPanel" />
+                        </Border>
+
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Installation', 'Installation'}" />
+                        <c:SettingGroup>
+                            <c:SettingCard Header="{l:T 'Programmdatei', 'Program file'}" Description="{Binding InstallText}" Icon="Box24" />
+                            <c:SettingCard Header="{l:T 'Projektseite', 'Project page'}" Description="{l:T 'Quelltext, Versionen und Fehler melden auf GitHub. Nicht mit DigitalRuby, dem Hersteller von IPBan, verbunden.', 'Source, releases and issue reports on GitHub. Not affiliated with DigitalRuby, the maker of IPBan.'}" Icon="Open24">
+                                <ui:Button Command="{Binding OpenProjectCommand}" Content="GitHub" Icon="{ui:SymbolIcon Open24}" />
+                            </c:SettingCard>
+                        </c:SettingGroup>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="IPBan">
+                <ScrollViewer b:Wheel.ScrollPage="True" VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="{StaticResource PageNarrow}" Margin="0,4,12,24">
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="{l:T 'Auswertung', 'Statistics'}" />
+                        <c:SettingGroup>
+                            <c:SettingCard Header="{l:T 'Zeitraum der Übersicht', 'Overview period'}" Description="{l:T 'Wie viele Tage Verlauf, Zahlen und Ranglisten aus dem IPBan-Protokoll zeigen. IPBan hebt die Protokolle der letzten 30 Tage auf.', 'How many days history, numbers and rankings show from the IPBan log. IPBan keeps the logs of the last 30 days.'}" Icon="CalendarLtr24">
+                                <ComboBox DisplayMemberPath="Label" SelectedValuePath="Value" ItemsSource="{Binding StatsChoices}" SelectedValue="{Binding StatsValue}" />
+                            </c:SettingCard>
+                        </c:SettingGroup>
+
+                        <TextBlock Style="{StaticResource GroupTitle}" Text="IPBan" />
+                        <c:SettingGroup>
+                            <c:SettingCard Header="{l:T 'IPBan-Ordner', 'IPBan folder'}" Description="{Binding FolderText}" Icon="Folder24">
+                                <WrapPanel>
+                                    <ui:Button Margin="0,0,8,0" Command="{Binding AutoFolderCommand}" Content="{l:T 'Automatisch', 'Automatic'}" ToolTip="{l:T 'Den Ordner aus dem Windows-Dienst nehmen', 'Take the folder from the Windows service'}" />
+                                    <ui:Button Command="{Binding PickFolderCommand}" Content="{l:T 'Wählen …', 'Choose …'}" Icon="{ui:SymbolIcon FolderOpen24}" />
+                                </WrapPanel>
+                            </c:SettingCard>
+                            <c:SettingCard Header="{l:T 'IPBan auf GitHub', 'IPBan on GitHub'}" Description="{l:T 'Quelle, Neuerungen und Anleitung von IPBan (DigitalRuby).', 'Source, releases and docs of IPBan (DigitalRuby).'}" Icon="Open24">
+                                <WrapPanel>
+                                    <ui:Button Margin="0,0,8,0" Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/DigitalRuby/IPBan/releases" Content="{l:T 'Versionen', 'Releases'}" />
+                                    <ui:Button Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/DigitalRuby/IPBan/wiki" Content="Wiki" />
+                                </WrapPanel>
+                            </c:SettingCard>
+                        </c:SettingGroup>
+                        <TextBlock Margin="2,12,0,0" Style="{StaticResource Faint}" Text="{Binding AboutText}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
 </Page>

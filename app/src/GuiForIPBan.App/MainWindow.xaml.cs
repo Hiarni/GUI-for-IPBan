@@ -19,16 +19,43 @@ public partial class MainWindow : FluentWindow
         InitializeComponent();
         DataContext = App.Vm;
         RestorePlace(App.Vm.Settings.Window);
+        RestoreState = WindowState == WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
         foreach (var tab in AllTabs()) tab.Checked += (_, _) => Show(tab.Tag as string);
         // Kein Zurück per Rücktaste oder Maustaste: die Reiter sind die einzige Navigation
         Host.Navigated += (_, _) => { while (Host.CanGoBack) Host.RemoveBackEntry(); };
         // Startseite nicht speichern: immer die Übersicht (Gimbo-Oberflaeche.md)
         Loaded += (_, _) => NavigateTo(StartPage());
-        Closing += (_, _) =>
+        Closing += (_, e) =>
         {
             if (IsLoaded) App.Vm.Settings.Window = CurrentPlace();
+            if (App.ReallyClosing) return;
+            var s = App.Vm.Settings;
+            if (s.CloseToTray && s.ShowTrayIcon)
+            {
+                // nur verstecken: IPBan-Zustand und Hinweise laufen im Infobereich weiter
+                e.Cancel = true;
+                Hide();
+                HiddenToTray?.Invoke();
+                return;
+            }
+            App.QuitWhileClosing();
+        };
+        StateChanged += (_, _) =>
+        {
+            if (WindowState != WindowState.Minimized) RestoreState = WindowState;
+            else if (App.Vm.Settings.MinimizeToTray && App.Vm.Settings.ShowTrayIcon)
+            {
+                Hide();
+                HiddenToTray?.Invoke();
+            }
         };
     }
+
+    /// <summary>Zustand vor dem Minimieren, damit ein maximiertes Fenster maximiert zurückkommt.</summary>
+    public WindowState RestoreState { get; private set; } = WindowState.Normal;
+
+    /// <summary>Fenster liegt jetzt nur noch im Infobereich.</summary>
+    public event Action? HiddenToTray;
 
     private IEnumerable<RadioButton> AllTabs() => Tabs.Children.OfType<RadioButton>().Append(SettingsTab);
 

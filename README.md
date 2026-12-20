@@ -10,7 +10,7 @@
 
 Übersicht mit Live-Ticker · Sperren und Entsperren · Whitelist und Blacklist · Regeln in Klartext · Live-Protokoll
 
-[Download](../../releases/latest) · [Wie es arbeitet](#wie-es-arbeitet) · [Funktionen](#funktionen) · [Änderungen](CHANGELOG.md)
+[Download](../../releases/latest) · [Installieren](#installieren) · [Wie es arbeitet](#wie-es-arbeitet) · [Funktionen](#funktionen) · [Änderungen](CHANGELOG.md)
 
 <sub>Windows 10/11 (64 Bit) · braucht ein installiertes IPBan und Administratorrechte · Deutsch und Englisch</sub>
 
@@ -27,7 +27,20 @@
 <td width="50%"><img src="docs/screenshots/listen.png" alt="Listen"><br><sub><b>Whitelist und Blacklist</b></sub></td>
 <td width="50%"><img src="docs/screenshots/protokoll.png" alt="Protokoll"><br><sub><b>Live-Protokoll mit Filtern</b></sub></td>
 </tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/einstellungen.png" alt="Einstellungen"><br><sub><b>Einstellungen: Infobereich, Autostart, Update</b></sub></td>
+<td width="50%"><img src="docs/screenshots/infobereich.png" alt="Infobereich"><br><sub><b>Menü im Infobereich und Hinweis-Karten</b></sub></td>
+</tr>
 </table>
+
+## Installieren
+
+Unter [Releases](../../releases/latest) gibt es beides:
+
+- **Setup** (empfohlen): `GUI-for-IPBan-Setup-vX.Y.Z.exe` installiert nach `C:\Program Files\GUI for IPBan`, mit Startmenü-Eintrag; entfernen über Windows-Einstellungen → Apps. Nur die installierte Fassung kann mit Windows starten.
+- **Portabel:** `GUI-for-IPBan-vX.Y.Z.zip` entpacken und `GuiForIPBan.exe` starten, ohne Installation.
+
+Beide brauchen ein installiertes IPBan und Administratorrechte, aber kein .NET. Updates holt sich das Programm selbst (Einstellungen → Programm) und nimmt nur Pakete mit gültiger Signatur an. Windows SmartScreen kann beim ersten Start warnen, weil das Programm nicht mit einem gekauften Zertifikat signiert ist: „Weitere Informationen“ → „Trotzdem ausführen“.
 
 ## Wie es arbeitet
 
@@ -52,6 +65,9 @@ Läuft GUI für IPBan nicht, arbeitet IPBan ganz normal weiter.
 - **Regeln:** Fehlversuche bis zur Sperre, Sperrdauer in mehreren Stufen, Ausnahmen, Benutzernamen-Whitelist, Durchlaufzeit, Startart, gemeinsame Sperrlisten, Programme bei Sperre. Zeiten als Zahl und Einheit statt `TT:HH:MM:SS`, Prüfung vor dem Speichern.
 - **Quellen:** welche Ereignisprotokolle und Logdateien IPBan überwacht und welche es auf diesem PC wirklich gibt.
 - **Protokoll:** das IPBan-Protokoll live, mit Filtern und Suche.
+- **Infobereich:** Symbol neben der Uhr mit dem Zustand von IPBan (gelber oder roter Punkt, wenn es nicht schützt) und einem Menü; Schließen und Minimieren legen das Fenster auf Wunsch dorthin. Auf Wunsch eine kleine Hinweis-Karte bei neuen Sperren oder wenn der Dienst stehen bleibt.
+- **Mit Windows starten:** auf Wunsch nur im Infobereich, ohne UAC-Abfrage über die Aufgabenplanung.
+- **Programm-Update:** prüft GitHub beim Start und alle 6 Stunden, zeigt die Neuerungen und installiert auf Wunsch selbst; der Changelog ist eingebaut.
 - **Aussehen:** dunkles und helles Design (oder wie Windows), Deutsch und Englisch.
 
 ## Bauen
@@ -66,3 +82,7 @@ dotnet test app\tests\GuiForIPBan.Core.Tests
 ## Hinweis
 
 IPBan stammt von [DigitalRuby](https://github.com/DigitalRuby/IPBan). GUI für IPBan ist ein eigenständiges Projekt und nicht mit DigitalRuby verbunden. Es enthält keinen Code von IPBan und steuert es nur über die dafür vorgesehenen Dateien und den Windows-Dienst.
+
+## Lizenz
+
+[MIT](LICENSE) · © 2026 Hiarni

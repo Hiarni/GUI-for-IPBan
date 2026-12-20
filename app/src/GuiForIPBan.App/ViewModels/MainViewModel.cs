@@ -48,6 +48,7 @@ public sealed partial class MainViewModel : ObservableObject
         InitAddresses();
         InitLog();
         InitSettings();
+        InitApp();
     }
 
     /// <summary>Hinweisleiste: schließt sich nach 10 s, Fehler nach 20 s (wie Gimbo Bench).</summary>
@@ -104,6 +105,7 @@ public sealed partial class MainViewModel : ObservableObject
                 ApplyConfig();
             }
             ApplyEntries();
+            WatchChanges(install.Folder);
             UpdateOverview(full);
             if (LogActive) await RefreshLogAsync();
             LastRefresh = DateTime.Now;
@@ -248,6 +250,8 @@ public sealed partial class MainViewModel : ObservableObject
         }
         finally
         {
+            // selbst angehalten: das ist kein „IPBan läuft nicht mehr“
+            if (stop) MarkOwnStop();
             ServiceBusy = false;
             await RefreshAsync();
         }

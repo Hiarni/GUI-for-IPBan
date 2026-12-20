@@ -10,6 +10,13 @@ public enum ThemeMode
     Dark,
 }
 
+public enum UpdateMode
+{
+    Manual,
+    Notify,
+    Automatic,
+}
+
 public sealed class WindowPlace
 {
     public double Left { get; set; }
@@ -33,12 +40,38 @@ public sealed class AppSettings
 
     public WindowPlace? Window { get; set; }
 
+    /// <summary>Symbol im Infobereich (Taskleiste rechts) zeigen.</summary>
+    public bool ShowTrayIcon { get; set; } = true;
+
+    /// <summary>Schließen-Knopf versteckt das Fenster nur; beendet wird über das Menü im Infobereich.</summary>
+    public bool CloseToTray { get; set; } = true;
+
+    /// <summary>Minimieren legt das Fenster in den Infobereich statt in die Taskleiste.</summary>
+    public bool MinimizeToTray { get; set; }
+
+    /// <summary>Beim Autostart nur im Infobereich starten, ohne Fenster.</summary>
+    public bool StartMinimized { get; set; } = true;
+
+    /// <summary>Hinweis im Infobereich, wenn IPBan eine neue Adresse sperrt oder der Dienst stehen bleibt.</summary>
+    public bool NotifyBans { get; set; }
+
+    public UpdateMode Updates { get; set; } = UpdateMode.Notify;
+    public DateTime LastUpdateCheck { get; set; }
+
+    /// <summary>Der Hinweis „läuft im Infobereich weiter“ kam schon einmal.</summary>
+    public bool TrayHintShown { get; set; }
+
+    /// <summary>Für diese Version kam schon ein Hinweis „Update ist da“.</summary>
+    public string UpdateNotified { get; set; } = "";
+
     public void Normalize()
     {
         IpbanFolder ??= "";
         if (StatsDays is not (7 or 14 or 30)) StatsDays = 14;
         if (!Enum.IsDefined(Theme)) Theme = ThemeMode.System;
         if (!Enum.IsDefined(Language)) Language = UiLanguage.Auto;
+        if (!Enum.IsDefined(Updates)) Updates = UpdateMode.Notify;
+        if (LastUpdateCheck > DateTime.Now) LastUpdateCheck = default;
     }
 }
 

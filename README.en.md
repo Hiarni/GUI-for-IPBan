@@ -10,7 +10,7 @@
 
 Overview with live ticker · Ban and unban · Whitelist and blacklist · Rules in plain words · Live log
 
-[Download](../../releases/latest) · [How it works](#how-it-works) · [Features](#features) · [Changelog](CHANGELOG.en.md)
+[Download](../../releases/latest) · [Install](#install) · [How it works](#how-it-works) · [Features](#features) · [Changelog](CHANGELOG.en.md)
 
 <sub>Windows 10/11 (64-bit) · needs an installed IPBan and admin rights · German and English</sub>
 
@@ -27,9 +27,22 @@ Overview with live ticker · Ban and unban · Whitelist and blacklist · Rules i
 <td width="50%"><img src="docs/screenshots/listen.png" alt="Lists"><br><sub><b>Whitelist and blacklist</b></sub></td>
 <td width="50%"><img src="docs/screenshots/protokoll.png" alt="Log"><br><sub><b>Live log with filters</b></sub></td>
 </tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/einstellungen.png" alt="Settings"><br><sub><b>Settings: notification area, autostart, update</b></sub></td>
+<td width="50%"><img src="docs/screenshots/infobereich.png" alt="Notification area"><br><sub><b>Notification area menu and notification cards</b></sub></td>
+</tr>
 </table>
 
 <sub>Screenshots show the German interface with sample data; the app switches to English with Windows.</sub>
+
+## Install
+
+[Releases](../../releases/latest) offer both:
+
+- **Setup** (recommended): `GUI-for-IPBan-Setup-vX.Y.Z.exe` installs to `C:\Program Files\GUI for IPBan`, with a Start menu entry; uninstall through Windows Settings → Apps. Only the installed copy can start with Windows.
+- **Portable:** unzip `GUI-for-IPBan-vX.Y.Z.zip` and run `GuiForIPBan.exe`, no installation.
+
+Both need an installed IPBan and administrator rights, but no .NET. The app fetches updates itself (Settings → App) and only accepts packages with a valid signature. Windows SmartScreen may warn on the first start because the app is not signed with a purchased certificate: “More info” → “Run anyway”.
 
 ## How it works
 
@@ -54,6 +67,9 @@ If GUI for IPBan is not running, IPBan keeps working as usual.
 - **Rules:** failed logins before a ban, ban duration in several levels, exceptions, user name whitelist, cycle time, startup type, shared ban lists, programs to run on a ban. Times as number and unit instead of `DD:HH:MM:SS`, checked before saving.
 - **Sources:** which event logs and log files IPBan watches and which of them exist on this PC.
 - **Log:** the IPBan log live, with filters and search.
+- **Notification area:** icon next to the clock with the state of IPBan (yellow or red dot when it is not protecting) and a menu; close and minimize can send the window there. Optionally a small card about new bans or when the service stops.
+- **Start with Windows:** optionally only in the notification area, without a UAC prompt through Task Scheduler.
+- **App update:** checks GitHub at startup and every 6 hours, shows what is new and can install by itself; the changelog is built in.
 - **Look:** dark and light design (or like Windows), German and English.
 
 ## Build
@@ -68,3 +84,7 @@ dotnet test app\tests\GuiForIPBan.Core.Tests
 ## Note
 
 IPBan is made by [DigitalRuby](https://github.com/DigitalRuby/IPBan). GUI for IPBan is an independent project and not affiliated with DigitalRuby. It contains no IPBan code and only controls it through the files and the Windows service IPBan provides for this.
+
+## License
+
+[MIT](LICENSE) · © 2026 Hiarni
