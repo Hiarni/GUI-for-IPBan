@@ -1,0 +1,102 @@
+<Page
+    x:Class="GuiForIPBan.App.Pages.ListsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:b="clr-namespace:GuiForIPBan.App.Behaviors"
+    xmlns:l="clr-namespace:GuiForIPBan.App"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    ScrollViewer.CanContentScroll="False">
+    <Page.Resources>
+        <!-- Ein Eintrag: Symbol der Art, Text, Art als Chip, Entfernen -->
+        <DataTemplate x:Key="EntryTemplate">
+            <Border Padding="12,8" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Margin="0,0,10,0" FontSize="18" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Symbol="{Binding Icon}" />
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource Mono}" Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text}" />
+                    <Border Grid.Column="2" Margin="8,0" Style="{StaticResource Chip}">
+                        <TextBlock Text="{Binding Kind}" />
+                    </Border>
+                    <ui:Button Grid.Column="3" Padding="6" Appearance="Transparent" Click="OnRemove" Icon="{ui:SymbolIcon Delete24}" Tag="{Binding}" ToolTip="{l:T 'Von der Liste nehmen', 'Take off the list'}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Page.Resources>
+    <ScrollViewer b:Wheel.ScrollPage="True" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="{StaticResource PageMedium}" Margin="24,16,24,24">
+            <TextBlock Style="{StaticResource PageTitle}" Text="{l:T 'Listen', 'Lists'}" />
+            <TextBlock Margin="0,4,0,14" Style="{StaticResource Muted}" Text="{l:T 'Erlaubt sind einzelne IPs, Netze (192.168.1.0/24), Rechnernamen und http(s)-Adressen von Listen, die IPBan regelmäßig abruft. Die Whitelist geht immer vor. Änderungen gelten sofort.', 'Allowed are single IPs, networks (192.168.1.0/24), host names and http(s) addresses of lists that IPBan fetches regularly. The whitelist always wins. Changes apply right away.'}" />
+            <ui:InfoBar Margin="0,0,0,12" IsClosable="True" IsOpen="{Binding NoticeOpen, Mode=TwoWay}" Message="{Binding Notice}" Severity="{Binding NoticeSeverity}" />
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Whitelist -->
+                <Border VerticalAlignment="Top" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Margin="18,16,18,12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Style="{StaticResource Chip}" Tag="Ok">
+                                    <TextBlock Text="{Binding Whitelist.Count}" />
+                                </Border>
+                                <ui:SymbolIcon Margin="0,0,8,0" FontSize="20" Foreground="{DynamicResource Ui.Ok}" Symbol="ShieldCheckmark24" />
+                                <TextBlock Style="{StaticResource CardHead}" FontSize="16" Text="{l:T 'Nie sperren (Whitelist)', 'Never ban (whitelist)'}" />
+                            </DockPanel>
+                            <TextBlock Margin="0,6,0,12" Style="{StaticResource Faint}" Text="{l:T 'Adressen, die IPBan nie sperrt, egal wie viele Anmeldungen fehlschlagen. Gut für die eigenen Standorte und Überwachungsdienste.', 'Addresses IPBan never bans, however many logins fail. Good for your own locations and monitoring services.'}" />
+                            <DockPanel>
+                                <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Appearance="Primary" Command="{Binding AddWhiteCommand}" Content="{l:T 'Hinzufügen', 'Add'}" Icon="{ui:SymbolIcon Add24}" />
+                                <ui:TextBox x:Name="WhiteBox" AutomationProperties.Name="{l:T 'Neuer Eintrag für die Whitelist', 'New whitelist entry'}" KeyDown="OnWhiteKey" PlaceholderText="{l:T 'IP, Netz, Name oder URL', 'IP, network, name or URL'}" Text="{Binding NewWhite, UpdateSourceTrigger=PropertyChanged}" />
+                            </DockPanel>
+                            <WrapPanel Margin="0,8,0,0">
+                                <ui:Button Margin="0,0,8,4" Padding="10,4" Command="{Binding AddPublicIpCommand}" Icon="{ui:SymbolIcon Globe24}" ToolTip="{l:T 'Die öffentliche Adresse, mit der dieser PC im Internet erscheint (laut IPBan)', 'The public address this PC appears with on the internet (according to IPBan)'}" Visibility="{Binding PublicIp, Converter={StaticResource TextVis}}">
+                                    <TextBlock><Run Text="{l:T 'Meine öffentliche IP · ', 'My public IP · '}" /><Run Text="{Binding PublicIp, Mode=OneWay}" /></TextBlock>
+                                </ui:Button>
+                                <ui:Button Margin="0,0,8,4" Padding="10,4" Command="{Binding AddLocalNetCommand}" Icon="{ui:SymbolIcon Home24}" ToolTip="{l:T 'Das eigene Heimnetz. Nur nötig, wenn unter Regeln „Interne Adressen sperren“ an ist.', 'Your own home network. Only needed if “Ban internal addresses” is on under Rules.'}" Visibility="{Binding LocalNet, Converter={StaticResource TextVis}}">
+                                    <TextBlock><Run Text="{l:T 'Heimnetz · ', 'Home network · '}" /><Run Text="{Binding LocalNet, Mode=OneWay}" /></TextBlock>
+                                </ui:Button>
+                            </WrapPanel>
+                        </StackPanel>
+                        <ItemsControl Focusable="False" ItemTemplate="{StaticResource EntryTemplate}" ItemsSource="{Binding Whitelist}" Tag="Whitelist" />
+                        <Border Padding="18,12" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Visibility="{Binding Whitelist.Count, Converter={StaticResource NotVis}}">
+                            <TextBlock Style="{StaticResource Faint}" Text="{l:T 'Noch leer.', 'Empty so far.'}" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Blacklist -->
+                <Border Grid.Column="2" VerticalAlignment="Top" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel Margin="18,16,18,12">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Style="{StaticResource Chip}" Tag="Error">
+                                    <TextBlock Text="{Binding Blacklist.Count}" />
+                                </Border>
+                                <ui:SymbolIcon Margin="0,0,8,0" FontSize="20" Foreground="{DynamicResource Ui.Error}" Symbol="ShieldProhibited24" />
+                                <TextBlock Style="{StaticResource CardHead}" FontSize="16" Text="{l:T 'Immer sperren (Blacklist)', 'Always ban (blacklist)'}" />
+                            </DockPanel>
+                            <TextBlock Margin="0,6,0,12" Style="{StaticResource Faint}" Text="{l:T 'Adressen, die IPBan beim ersten Anmeldeversuch sperrt, ohne die Grenze abzuwarten. Ganze Netze gehören hierher.', 'Addresses IPBan bans on the first login attempt, without waiting for the limit. Whole networks belong here.'}" />
+                            <DockPanel>
+                                <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Command="{Binding AddBlackCommand}" Content="{l:T 'Hinzufügen', 'Add'}" Icon="{ui:SymbolIcon Add24}" />
+                                <ui:TextBox AutomationProperties.Name="{l:T 'Neuer Eintrag für die Blacklist', 'New blacklist entry'}" KeyDown="OnBlackKey" PlaceholderText="{l:T 'IP, Netz, Name oder URL', 'IP, network, name or URL'}" Text="{Binding NewBlack, UpdateSourceTrigger=PropertyChanged}" />
+                            </DockPanel>
+                        </StackPanel>
+                        <ItemsControl Focusable="False" ItemTemplate="{StaticResource EntryTemplate}" ItemsSource="{Binding Blacklist}" Tag="Blacklist" />
+                        <Border Padding="18,12" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Visibility="{Binding Blacklist.Count, Converter={StaticResource NotVis}}">
+                            <TextBlock Style="{StaticResource Faint}" Text="{l:T 'Noch leer.', 'Empty so far.'}" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

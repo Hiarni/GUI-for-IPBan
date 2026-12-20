@@ -2,13 +2,13 @@
 
 <img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e9-1f1ea.svg" width="18" alt="DE"> <a href="README.md">Deutsch</a> &nbsp;·&nbsp; <img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ec-1f1e7.svg" width="18" alt="GB"> <b>English</b>
 
-<img src="docs/icon.png" width="112" alt="IPBan GUI">
+<img src="docs/icon.png" width="112" alt="GUI for IPBan">
 
-# IPBan GUI
+# GUI for IPBan
 
 **A Windows front end for [IPBan](https://github.com/DigitalRuby/IPBan): see what is banned and set everything up without editing XML by hand.**
 
-Overview with history · Ban and unban · Whitelist and blacklist · Rules in plain words · Live log
+Overview with live ticker · Ban and unban · Whitelist and blacklist · Rules in plain words · Live log
 
 [Download](../../releases/latest) · [How it works](#how-it-works) · [Features](#features) · [Changelog](CHANGELOG.en.md)
 
@@ -16,9 +16,24 @@ Overview with history · Ban and unban · Whitelist and blacklist · Rules in pl
 
 </div>
 
+![Overview](docs/screenshots/uebersicht.png)
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/adressen.png" alt="Addresses"><br><sub><b>Addresses: ban, unban, always allow</b></sub></td>
+<td width="50%"><img src="docs/screenshots/regeln.png" alt="Rules"><br><sub><b>Rules in plain words instead of XML</b></sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/listen.png" alt="Lists"><br><sub><b>Whitelist and blacklist</b></sub></td>
+<td width="50%"><img src="docs/screenshots/protokoll.png" alt="Log"><br><sub><b>Live log with filters</b></sub></td>
+</tr>
+</table>
+
+<sub>Screenshots show the German interface with sample data; the app switches to English with Windows.</sub>
+
 ## How it works
 
-IPBan GUI is a separate program next to the IPBan service and only uses the ways IPBan itself provides:
+GUI for IPBan is a separate program next to the IPBan service and only uses the ways IPBan itself provides:
 
 | What | How |
 |---|---|
@@ -28,27 +43,28 @@ IPBan GUI is a separate program next to the IPBan service and only uses the ways
 | Service | start, stop, restart and startup type of the Windows service `IPBAN` |
 | History and rankings | evaluates the IPBan logs (`logfile*.txt`) |
 
-If IPBan GUI is not running, IPBan keeps working as usual.
+If GUI for IPBan is not running, IPBan keeps working as usual.
 
 ## Features
 
-- **Overview:** service state, banned and watched addresses, bans and failed logins of the last 7, 14 or 30 days as a chart, attacked services, tried user names, most persistent addresses.
+- **Overview:** service state; a ring shows how the failed logins of the last 7, 14 or 30 days ended (led to a ban, still watched, forgotten); bans and failed logins with a per-day history; live ticker of the latest events; attacked services, tried user names, most persistent addresses.
 - **Checks:** warns when the service is not running or does not start with Windows, the Windows audit policy “Logon: Failure” is off (without it IPBan cannot see RDP attacks; one click turns it on), your own public IP is not whitelisted, or IPBan reports errors.
 - **Addresses:** search, filter, select several; unban, ban now, “Always allow” (whitelist and unban), copy, look up on AbuseIPDB. Your own IP cannot be banned by mistake.
 - **Lists:** whitelist and blacklist with IPs, networks, host names or URLs; your public IP and home network in one click.
 - **Rules:** failed logins before a ban, ban duration in several levels, exceptions, user name whitelist, cycle time, startup type, shared ban lists, programs to run on a ban. Times as number and unit instead of `DD:HH:MM:SS`, checked before saving.
 - **Sources:** which event logs and log files IPBan watches and which of them exist on this PC.
 - **Log:** the IPBan log live, with filters and search.
+- **Look:** dark and light design (or like Windows), German and English.
 
 ## Build
 
 ```powershell
-dotnet build app\IPBanGui.sln -c Release
-dotnet test app\tests\IPBanGui.Core.Tests
+dotnet build app\GuiForIPBan.sln -c Release
+dotnet test app\tests\GuiForIPBan.Core.Tests
 ```
 
 `-p:Dev=true` builds without the admin requirement (for testing; the service and files in Program Files can't be changed then). With `--page Rules` (or `Addresses`, `Log` …) the program starts on a page other than the overview.
 
 ## Note
 
-IPBan is made by [DigitalRuby](https://github.com/DigitalRuby/IPBan). IPBan GUI is an independent project and not affiliated with DigitalRuby.
+IPBan is made by [DigitalRuby](https://github.com/DigitalRuby/IPBan). GUI for IPBan is an independent project and not affiliated with DigitalRuby. It contains no IPBan code and only controls it through the files and the Windows service IPBan provides for this.

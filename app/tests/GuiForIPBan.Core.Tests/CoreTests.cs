@@ -1,0 +1,263 @@
+using Microsoft.Data.Sqlite;
+
+namespace GuiForIPBan.Core.Tests;
+
+public sealed class CoreTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "ipbangui-tests-" + Guid.NewGuid().ToString("N")[..8]);
+
+    public CoreTests()
+    {
+        Directory.CreateDirectory(_dir);
+        L.Set(UiLanguage.German);
+    }
+
+    public void Dispose()
+    {
+        SqliteConnection.ClearAllPools();
+        try { Directory.Delete(_dir, true); } catch (IOException) { }
+    }
+
+    [Theory]
+    [InlineData("01:00:00:00", 1, 0, 0, 0)]
+    [InlineData("00:00:00:15", 0, 0, 0, 15)]
+    [InlineData("365:12:30:05", 365, 12, 30, 5)]
+    public void Duration_round_trip(string text, int d, int h, int m, int s)
+    {
+        Assert.True(Duration.TryParse(text, out var t));
+        Assert.Equal(new TimeSpan(d, h, m, s), t);
+        Assert.Equal(text, Duration.Format(t));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("1:00:00")]
+    [InlineData("00:24:00:00")]
+    [InlineData("00:00:60:00")]
+    [InlineData("-1:00:00:00")]
+    public void Duration_rejects_bad_text(string text) => Assert.False(Duration.TryParse(text, out _));
+
+    [Fact]
+    public void Duration_list_and_human()
+    {
+        Assert.Equal([TimeSpan.FromDays(1), TimeSpan.FromDays(7)], Duration.ParseList("01:00:00:00, 07:00:00:00"));
+        Assert.Null(Duration.ParseList("01:00:00:00,kaputt"));
+        Assert.Equal("dauerhaft", Duration.Human(TimeSpan.Zero));
+        Assert.Equal("1 Tag 2 Std.", Duration.Human(new TimeSpan(1, 2, 0, 0)));
+    }
+
+    [Theory]
+    [InlineData("1.2.3.4", true)]
+    [InlineData("2001:db8::1", true)]
+    [InlineData("10.1", false)]
+    [InlineData("1.2.3.4/24", false)]
+    [InlineData("kein", false)]
+    public void Ip_check(string text, bool ok) => Assert.Equal(ok, Commands.IsIp(text));
+
+    [Theory]
+    [InlineData("192.168.0.0/24", true)]
+    [InlineData("2001:db8::/32", true)]
+    [InlineData("1.2.3.4/33", false)]
+    [InlineData("https://uptimerobot.com/inc/files/ips/IPv4andIPv6.txt", true)]
+    [InlineData("mein.server.at", true)]
+    [InlineData("a,b", false)]
+    [InlineData("localhost", false)]
+    public void List_entry_check(string text, bool ok) => Assert.Equal(ok, Commands.IsListEntry(text));
+
+    [Fact]
+    public void Covers_ip_and_networks()
+    {
+        string[] list = ["5.6.7.8", "192.168.50.0/24", "10.0.0.5/8"];
+        Assert.True(Commands.Covers(list, "5.6.7.8"));
+        Assert.True(Commands.Covers(list, "192.168.50.44"));
+        Assert.True(Commands.Covers(list, "10.200.1.1"));
+        Assert.False(Commands.Covers(list, "192.168.51.1"));
+        Assert.True(Commands.IsInternal("192.168.1.1"));
+        Assert.False(Commands.IsInternal("203.0.113.50"));
+    }
+
+    [Fact]
+    public void Ban_file_has_only_valid_ips_and_no_tmp_left()
+    {
+        var file = Commands.Ban(_dir, ["1.2.3.4", " 1.2.3.4 ", "quatsch", "2001:db8::7"]);
+        Assert.StartsWith("ban_gui_", Path.GetFileName(file));
+        Assert.Equal(["1.2.3.4", "2001:db8::7"], File.ReadAllLines(file));
+        Assert.Empty(Directory.GetFiles(_dir, "*.tmp"));
+        Assert.Equal(1, Commands.Pending(_dir));
+        // IPBan sucht mit „ban*.txt“: eine Entsperr-Datei darf darunter nicht fallen
+        var unban = Commands.Unban(_dir, ["1.2.3.4"]);
+        Assert.Single(Directory.GetFiles(_dir, "ban*.txt"));
+        Assert.Contains(unban, Directory.GetFiles(_dir, "unban*.txt"));
+        Assert.Throws<ArgumentException>(() => Commands.Ban(_dir, ["nichts"]));
+    }
+
+    private const string BaseXml = """
+        <?xml version="1.0"?>
+        <configuration>
+          <ExpressionsToBlock><Groups>
+            <Group><Source>RDP</Source><Path>Security</Path><FailedLoginThreshold>0</FailedLoginThreshold></Group>
+          </Groups></ExpressionsToBlock>
+          <LogFilesToParse><LogFiles>
+            <LogFile><Source>SSH</Source><PathAndMask>
+              /var/log/auth*.log
+              /var/log/secure*
+            </PathAndMask><PlatformRegex>Linux</PlatformRegex></LogFile>
+          </LogFiles></LogFilesToParse>
+          <appSettings>
+            <add key="FailedLoginAttemptsBeforeBan" value="5"/>
+            <add key="BanTime" value="01:00:00:00"/>
+            <add key="Whitelist" value=""/>
+          </appSettings>
+        </configuration>
+        """;
+
+    private const string OverrideXml = """
+        <?xml version="1.0"?>
+        <configuration>
+        	<!-- eigener Kommentar -->
+        	<appSettings>
+        		<add key="BanTime" value="02:00:00:00"/>
+        	</appSettings>
+        </configuration>
+        """;
+
+    [Fact]
+    public void Config_override_wins_and_save_keeps_base_untouched()
+    {
+        var b = Path.Combine(_dir, "ipban.config");
+        var o = Path.Combine(_dir, "ipban.override.config");
+        File.WriteAllText(b, BaseXml);
+        File.WriteAllText(o, OverrideXml);
+        var before = File.ReadAllText(b);
+
+        var c = IpbanConfig.Load(b, o);
+        Assert.Equal("02:00:00:00", c.Get("BanTime"));
+        Assert.Equal(5, c.GetInt("FailedLoginAttemptsBeforeBan", 0));
+        Assert.Equal(2, c.Rules.Count);
+        Assert.True(IpbanConfig.ForWindows(c.Rules[0]));
+        Assert.False(IpbanConfig.ForWindows(c.Rules[1]));
+        Assert.Equal("/var/log/auth*.log\n/var/log/secure*", c.Rules[1].Where);
+
+        c.Save(new Dictionary<string, string>
+        {
+            ["BanTime"] = "01:00:00:00",                    // gleich wie ipban.config: Eintrag fliegt raus
+            ["FailedLoginAttemptsBeforeBan"] = "3",         // neu in der Override-Datei
+            ["Whitelist"] = "1.2.3.4,10.0.0.0/8",
+            ["ProcessToRunOnBan"] = "a.exe|x\nb.exe|y",     // mehrzeilig
+        });
+
+        Assert.Equal(before, File.ReadAllText(b));
+        Assert.True(File.Exists(o + ".bak"));
+        var text = File.ReadAllText(o);
+        Assert.Contains("eigener Kommentar", text);
+        Assert.DoesNotContain("BanTime", text);
+
+        var again = IpbanConfig.Load(b, o);
+        Assert.Equal("01:00:00:00", again.Get("BanTime"));
+        Assert.Equal("3", again.Get("FailedLoginAttemptsBeforeBan"));
+        Assert.Equal(["1.2.3.4", "10.0.0.0/8"], again.GetList("Whitelist"));
+        Assert.Equal("a.exe|x\nb.exe|y", again.Get("ProcessToRunOnBan"));
+        Assert.False(again.IsOverridden("BanTime"));
+
+        // Zurück auf den Standard: Override-Datei bleibt gültig, die Einträge sind weg
+        again.Save(new Dictionary<string, string> { ["FailedLoginAttemptsBeforeBan"] = "5", ["Whitelist"] = "", ["ProcessToRunOnBan"] = "" });
+        var last = IpbanConfig.Load(b, o);
+        Assert.False(last.IsOverridden("FailedLoginAttemptsBeforeBan"));
+        Assert.False(last.IsOverridden("ProcessToRunOnBan"));
+        Assert.DoesNotContain("<add", File.ReadAllText(o));
+    }
+
+    [Fact]
+    public void Config_save_creates_missing_override_file()
+    {
+        var b = Path.Combine(_dir, "ipban.config");
+        var o = Path.Combine(_dir, "ipban.override.config");
+        File.WriteAllText(b, BaseXml);
+        IpbanConfig.Load(b, o).Save(new Dictionary<string, string> { ["FailedLoginAttemptsBeforeBan"] = "9" });
+        Assert.Equal("9", IpbanConfig.Load(b, o).Get("FailedLoginAttemptsBeforeBan"));
+    }
+
+    [Fact]
+    public void Log_lines_are_recognised()
+    {
+        var f = LogParser.Parse("2026-12-18 10:00:01.1234|WARN|IPBan|Login failure: 45.1.2.3, administrator, RDP, 3, , reason: x");
+        Assert.NotNull(f);
+        Assert.Equal(LogKind.Failure, f.Kind);
+        Assert.Equal(("45.1.2.3", "administrator", "RDP", 3), (f.Ip, f.User, f.Source, f.Count));
+        Assert.Equal(new DateTime(2026, 12, 18, 10, 0, 1, 123).AddTicks(4000), f.Time);
+
+        var b = LogParser.Parse("2026-12-18 10:00:02.0000|WARN|IPBan|Banning ip address: 45.1.2.3, user name: administrator, config blacklisted: False, count: 5, extra info: , duration: 1.00:00:00");
+        Assert.Equal(LogKind.Ban, b!.Kind);
+        Assert.Equal("45.1.2.3", b.Ip);
+
+        var u = LogParser.Parse("2026-12-18 10:00:03.0000|WARN|IPBan|Un-banning ip address 45.1.2.3, ban expired")!;
+        Assert.Equal((LogKind.Unban, "45.1.2.3", false), (u.Kind, u.Ip, u.Forgotten));
+        var g = LogParser.Parse("2026-12-18 10:00:04.0000|INFO|IPBan|Forgetting failed login ip address 45.1.2.4, time expired")!;
+        Assert.Equal((LogKind.Unban, "45.1.2.4", true), (g.Kind, g.Ip, g.Forgotten));
+        Assert.Equal(LogKind.Error, LogParser.Parse("2026-12-18 10:00:03.0000|ERROR|IPBan|kaputt")!.Kind);
+        Assert.Null(LogParser.Parse("   at Irgendwas.Stack()"));
+
+        var log = Path.Combine(_dir, "logfile.txt");
+        File.WriteAllLines(log,
+        [
+            "2026-12-18 09:00:00.0000|WARN|IPBan|IPBan service started and initialized",
+            "2026-12-18 09:00:01.0000|INFO|IPBan|Remote ip address: 203.0.113.50",
+            "2026-12-18 10:00:00.0000|ERROR|IPBan|System.Exception: kaputt",
+            "   at Irgendwas.Stack()",
+        ]);
+        var lines = LogParser.ReadFile(log);
+        Assert.Equal(3, lines.Count);
+        Assert.Contains("Stack", lines[^1].Text);
+        var stats = LogParser.Stats(_dir, new DateTime(2026, 12, 1));
+        Assert.Equal("203.0.113.50", stats.PublicIp);
+        Assert.Equal(new DateTime(2026, 12, 18, 9, 0, 0), stats.ServiceStarted);
+        Assert.Single(stats.Events);
+    }
+
+    [Fact]
+    public void Database_is_read_with_states_and_times()
+    {
+        var db = Path.Combine(_dir, "ipban.sqlite");
+        using (var conn = new SqliteConnection("Data Source=" + db))
+        {
+            conn.Open();
+            using var cmd = conn.CreateCommand();
+            // Aufbau wie IPBanDB.cs
+            cmd.CommandText = """
+                CREATE TABLE IPAddresses (IPAddress VARBINARY(16) NOT NULL, IPAddressText VARCHAR(64) NOT NULL, LastFailedLogin BIGINT NOT NULL, FailedLoginCount BIGINT NOT NULL, BanDate BIGINT NULL, State INT NOT NULL DEFAULT 0, BanEndDate BIGINT NULL, UserName Text NOT NULL DEFAULT '', PRIMARY KEY (IPAddress));
+                INSERT INTO IPAddresses VALUES (x'01020304', '1.2.3.4', 1766050000000, 5, 1766050000000, 0, 1766136400000, 'admin');
+                INSERT INTO IPAddresses VALUES (x'05060708', '5.6.7.8', 1766050000000, 2, NULL, 3, NULL, '');
+                """;
+            cmd.ExecuteNonQuery();
+        }
+        var rows = BanDb.Read(db);
+        Assert.Equal(2, rows.Count);
+        var banned = rows.Single(r => r.Ip == "1.2.3.4");
+        Assert.True(banned.IsBanned);
+        Assert.Equal("admin", banned.UserName);
+        Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(1766136400000).LocalDateTime, banned.BanEnd);
+        var watched = rows.Single(r => r.Ip == "5.6.7.8");
+        Assert.Equal(IpState.Watched, watched.State);
+        Assert.Null(watched.BanStart);
+        Assert.Empty(BanDb.Read(Path.Combine(_dir, "fehlt.sqlite")));
+    }
+
+    [Fact]
+    public void Real_install_config_loads_when_present()
+    {
+        var install = Install.Find();
+        if (!install.Exists) return;
+        var c = IpbanConfig.Load(install.ConfigFile, install.OverrideFile);
+        Assert.True(c.GetInt("FailedLoginAttemptsBeforeBan", 0) > 0);
+        Assert.NotNull(Duration.ParseList(c.Get("BanTime")));
+        Assert.Contains(c.Rules, r => r.Source == "RDP");
+    }
+
+    [Fact]
+    public void AuditQueryNeverThrows()
+    {
+        // ohne Adminrechte null, sonst true/false; früher las ein falscher Rückgabetyp einen Fehlschlag als Erfolg
+        var result = AuditPolicy.LogonFailureAudited();
+        Assert.Contains(result, new bool?[] { null, true, false });
+    }
+}

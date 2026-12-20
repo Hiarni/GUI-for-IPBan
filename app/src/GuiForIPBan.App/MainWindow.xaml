@@ -1,0 +1,51 @@
+<ui:FluentWindow
+    x:Class="GuiForIPBan.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="clr-namespace:GuiForIPBan.App"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="{l:T 'GUI für IPBan', 'GUI for IPBan'}"
+    Icon="pack://application:,,,/Assets/GuiForIPBan.ico"
+    Width="1320"
+    Height="860"
+    MinWidth="1000"
+    MinHeight="640"
+    ExtendsContentIntoTitleBar="True"
+    TextOptions.TextFormattingMode="Display"
+    WindowBackdropType="None"
+    WindowCornerPreference="Round"
+    WindowStartupLocation="CenterScreen">
+    <Grid Background="{DynamicResource Ui.WindowGround}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Kopfleiste: Name, Reiter, Einstellungen; der Rest der Leiste bleibt zum Ziehen des Fensters -->
+        <ui:TitleBar Grid.Row="0" Height="52" Padding="16,0,0,0" HorizontalContentAlignment="Left" Background="{DynamicResource Ui.TopBar}" BorderBrush="{DynamicResource Ui.Line}" BorderThickness="0,0,0,1">
+            <ui:TitleBar.Header>
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                    <Image Width="22" Height="22" Margin="16,0,10,0" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Assets/icon-32.png" />
+                    <TextBlock VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{l:T 'GUI für IPBan', 'GUI for IPBan'}" />
+                </StackPanel>
+            </ui:TitleBar.Header>
+            <ui:TitleBar.CenterContent>
+                <StackPanel x:Name="Tabs" Margin="30,0,0,0" Orientation="Horizontal">
+                    <RadioButton Content="{l:T 'Übersicht', 'Overview'}" Style="{StaticResource TopTab}" Tag="Overview" ToolTip="{l:T 'Schutz, Zahlen, letzte Ereignisse und Prüfungen', 'Protection, numbers, latest events and checks'}" />
+                    <RadioButton Content="{l:T 'Adressen', 'Addresses'}" Style="{StaticResource TopTab}" Tag="Addresses" ToolTip="{l:T 'Gesperrte und beobachtete IPs, sperren und entsperren', 'Banned and watched IPs, ban and unban'}" />
+                    <RadioButton Content="{l:T 'Listen', 'Lists'}" Style="{StaticResource TopTab}" Tag="Lists" ToolTip="{l:T 'Nie sperren (Whitelist) und immer sperren (Blacklist)', 'Never ban (whitelist) and always ban (blacklist)'}" />
+                    <RadioButton Content="{l:T 'Regeln', 'Rules'}" Style="{StaticResource TopTab}" Tag="Rules" ToolTip="{l:T 'Wann und wie lange IPBan sperrt', 'When and for how long IPBan bans'}" />
+                    <RadioButton Content="{l:T 'Quellen', 'Sources'}" Style="{StaticResource TopTab}" Tag="Sources" ToolTip="{l:T 'Welche Dienste und Protokolle IPBan überwacht', 'Which services and logs IPBan watches'}" />
+                    <RadioButton Content="{l:T 'Protokoll', 'Log'}" Style="{StaticResource TopTab}" Tag="Log" ToolTip="{l:T 'Was der IPBan-Dienst schreibt', 'What the IPBan service writes'}" />
+                </StackPanel>
+            </ui:TitleBar.CenterContent>
+            <ui:TitleBar.TrailingContent>
+                <RadioButton x:Name="SettingsTab" Margin="0,0,6,0" Style="{StaticResource TopIconTab}" Tag="Settings" ToolTip="{l:T 'Einstellungen dieser Oberfläche', 'Settings of this app'}">
+                    <ui:SymbolIcon FontSize="18" Symbol="Settings24" />
+                </RadioButton>
+            </ui:TitleBar.TrailingContent>
+        </ui:TitleBar>
+
+        <Frame x:Name="Host" Grid.Row="1" Focusable="False" NavigationUIVisibility="Hidden" />
+    </Grid>
+</ui:FluentWindow>
