@@ -1,0 +1,265 @@
+<Page
+    x:Class="IPBanGui.App.Pages.OverviewPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:b="clr-namespace:IPBanGui.App.Behaviors"
+    xmlns:l="clr-namespace:IPBanGui.App"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    ScrollViewer.CanContentScroll="False">
+    <Page.Resources>
+        <DataTemplate x:Key="TopTemplate">
+            <StackPanel Margin="0,6,0,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0" Style="{StaticResource Faint}" Text="{Binding Count, StringFormat=N0}" />
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                </DockPanel>
+                <ProgressBar Margin="0,4,0,0" Style="{StaticResource Meter}" Value="{Binding Share, Mode=OneWay}" />
+            </StackPanel>
+        </DataTemplate>
+    </Page.Resources>
+    <ScrollViewer b:Wheel.ScrollPage="True" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="{StaticResource PageWide}" Margin="24,16,24,24">
+
+            <!-- Kopf -->
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource PageTitle}" Text="{l:T 'Übersicht', 'Overview'}" />
+                    <TextBlock Margin="0,4,0,0" Style="{StaticResource Muted}">
+                        <Run Text="{Binding FolderText, Mode=OneWay}" /><Run Text="{l:T ' · Stand ', ' · as of '}" /><Run Text="{Binding LastRefresh, Mode=OneWay, StringFormat=T}" />
+                    </TextBlock>
+                </StackPanel>
+                <ui:Button Grid.Column="1" VerticalAlignment="Center" Command="{Binding ReloadCommand}" Content="{l:T 'Aktualisieren', 'Refresh'}" Icon="{ui:SymbolIcon ArrowSync24}" ToolTip="{l:T 'Alles neu einlesen (geschieht sonst alle 5 Sekunden von selbst)', 'Read everything again (otherwise happens every 5 seconds)'}" />
+            </Grid>
+
+            <ui:InfoBar Margin="0,0,0,12" IsClosable="True" IsOpen="{Binding NoticeOpen, Mode=TwoWay}" Message="{Binding Notice}" Severity="{Binding NoticeSeverity}" />
+
+            <!-- Zustand des Dienstes -->
+            <Border Padding="22,18" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="64" Height="64" Margin="0,0,18,0" VerticalAlignment="Center" Style="{StaticResource ToneDisc}" Tag="{Binding StatusTone}">
+                        <ui:SymbolIcon FontSize="34" Style="{StaticResource ToneIcon}" Symbol="{Binding StatusIcon}" Tag="{Binding StatusTone}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding StatusTitle}" TextWrapping="Wrap" />
+                        <TextBlock Margin="0,4,0,0" Style="{StaticResource Muted}" Text="{Binding StatusText}" />
+                        <WrapPanel Margin="0,10,0,0">
+                            <Border Margin="0,0,6,4" Style="{StaticResource Chip}" Tag="Accent" Visibility="{Binding IpbanVersion, Converter={StaticResource TextVis}}">
+                                <TextBlock><Run Text="IPBan " /><Run Text="{Binding IpbanVersion, Mode=OneWay}" /></TextBlock>
+                            </Border>
+                            <Border Margin="0,0,6,4" Style="{StaticResource Chip}" Visibility="{Binding StartupText, Converter={StaticResource TextVis}}">
+                                <TextBlock Text="{Binding StartupText}" />
+                            </Border>
+                            <Border Margin="0,0,6,4" Style="{StaticResource Chip}" Visibility="{Binding SinceText, Converter={StaticResource TextVis}}">
+                                <TextBlock Text="{Binding SinceText}" />
+                            </Border>
+                            <Border Margin="0,0,6,4" Style="{StaticResource Chip}" Tag="Info" Visibility="{Binding PendingFiles, Converter={StaticResource Vis}}">
+                                <TextBlock><Run Text="{l:T 'Aufträge offen: ', 'Pending requests: '}" /><Run Text="{Binding PendingFiles, Mode=OneWay}" /></TextBlock>
+                            </Border>
+                        </WrapPanel>
+                    </StackPanel>
+                    <WrapPanel Grid.Column="2" Margin="16,0,0,0" VerticalAlignment="Center">
+                        <ui:Button Margin="0,0,8,0" Appearance="Primary" Command="{Binding StartServiceCommand}" Content="{l:T 'Starten', 'Start'}" Icon="{ui:SymbolIcon Play24}" Visibility="{Binding CanStart, Converter={StaticResource Vis}}" />
+                        <ui:Button Margin="0,0,8,0" Command="{Binding RestartServiceCommand}" Content="{l:T 'Neu starten', 'Restart'}" Icon="{ui:SymbolIcon ArrowClockwise24}" ToolTip="{l:T 'Dienst anhalten und wieder starten', 'Stop and start the service again'}" Visibility="{Binding CanStop, Converter={StaticResource Vis}}" />
+                        <ui:Button Command="{Binding StopServiceCommand}" Content="{l:T 'Anhalten', 'Stop'}" Icon="{ui:SymbolIcon Stop24}" Visibility="{Binding CanStop, Converter={StaticResource Vis}}" />
+                        <ui:Button Appearance="Primary" Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/DigitalRuby/IPBan/releases" Content="{l:T 'IPBan herunterladen', 'Download IPBan'}" Icon="{ui:SymbolIcon ArrowDownload24}" Visibility="{Binding Install.Exists, Converter={StaticResource NotVis}}" />
+                    </WrapPanel>
+                </Grid>
+            </Border>
+
+            <!-- Kennzahlen -->
+            <UniformGrid Margin="-6,12,-6,0" Columns="4">
+                <Border Margin="6,0" Padding="18,14" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel>
+                            <ui:SymbolIcon DockPanel.Dock="Right" FontSize="20" Foreground="{DynamicResource Ui.Accent}" Symbol="ShieldProhibited24" />
+                            <TextBlock Style="{StaticResource KpiLabel}" Text="{l:T 'Gesperrt', 'Banned'}" />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource KpiValue}" Text="{Binding BannedCount, StringFormat=N0}" />
+                        <TextBlock Style="{StaticResource Faint}" Text="{l:T 'Adressen jetzt in der Firewall', 'addresses in the firewall now'}" />
+                    </StackPanel>
+                </Border>
+                <Border Margin="6,0" Padding="18,14" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel>
+                            <ui:SymbolIcon DockPanel.Dock="Right" FontSize="20" Foreground="{DynamicResource Ui.Accent}" Symbol="Eye24" />
+                            <TextBlock Style="{StaticResource KpiLabel}" Text="{l:T 'Beobachtet', 'Watched'}" />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource KpiValue}" Text="{Binding WatchedCount, StringFormat=N0}" />
+                        <TextBlock Style="{StaticResource Faint}" Text="{l:T 'Fehlversuche, noch unter der Grenze', 'failed logins, still below the limit'}" />
+                    </StackPanel>
+                </Border>
+                <Border Margin="6,0" Padding="18,14" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel>
+                            <ui:SymbolIcon DockPanel.Dock="Right" FontSize="20" Foreground="{DynamicResource Ui.Accent}" Symbol="LockClosed24" />
+                            <TextBlock Style="{StaticResource KpiLabel}"><Run Text="{l:T 'Sperren · ', 'Bans · '}" /><Run Text="{Binding RangeText, Mode=OneWay}" /></TextBlock>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource KpiValue}" Text="{Binding BansRange, StringFormat=N0}" />
+                        <TextBlock Style="{StaticResource Faint}" Text="{Binding BansToday}" />
+                    </StackPanel>
+                </Border>
+                <Border Margin="6,0" Padding="18,14" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel>
+                            <ui:SymbolIcon DockPanel.Dock="Right" FontSize="20" Foreground="{DynamicResource Ui.Accent}" Symbol="Key24" />
+                            <TextBlock Style="{StaticResource KpiLabel}"><Run Text="{l:T 'Fehlversuche · ', 'Failed logins · '}" /><Run Text="{Binding RangeText, Mode=OneWay}" /></TextBlock>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource KpiValue}" Text="{Binding FailuresRange, StringFormat=N0}" />
+                        <TextBlock Style="{StaticResource Faint}" Text="{l:T 'laut IPBan-Protokoll', 'according to the IPBan log'}" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Verlauf und Prüfungen -->
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="2*" MinWidth="340" />
+                </Grid.ColumnDefinitions>
+                <Border Padding="20,16" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,12">
+                            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal">
+                                <Border Width="10" Height="10" Margin="0,0,6,0" Background="{DynamicResource Ui.Warn}" CornerRadius="2" />
+                                <TextBlock Margin="0,0,14,0" Style="{StaticResource Faint}" Text="{l:T 'Fehlversuche', 'Failed logins'}" />
+                                <Border Width="10" Height="10" Margin="0,0,6,0" Background="{DynamicResource Ui.Error}" CornerRadius="2" />
+                                <TextBlock Style="{StaticResource Faint}" Text="{l:T 'Sperren', 'Bans'}" />
+                            </StackPanel>
+                            <ui:SymbolIcon Margin="0,0,8,0" FontSize="18" Foreground="{DynamicResource Ui.Accent}" Symbol="DataHistogram24" />
+                            <TextBlock Style="{StaticResource CardHead}"><Run Text="{l:T 'Verlauf · ', 'History · '}" /><Run Text="{Binding RangeText, Mode=OneWay}" /></TextBlock>
+                        </DockPanel>
+                        <Grid Height="186">
+                            <ItemsControl Focusable="False" ItemsSource="{Binding Days}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Background="Transparent" ToolTip="{Binding Tip}">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="*" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <Border Margin="1,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" />
+                                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Bottom" Orientation="Horizontal">
+                                                <Border Width="9" Height="{Binding FailHeight}" Margin="0,0,2,0" VerticalAlignment="Bottom" Background="{DynamicResource Ui.Warn}" CornerRadius="3,3,0,0" />
+                                                <Border Width="9" Height="{Binding BanHeight}" VerticalAlignment="Bottom" Background="{DynamicResource Ui.Error}" CornerRadius="3,3,0,0" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="Day" Grid.Row="1" Margin="0,6,0,0" HorizontalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Label}" />
+                                            <TextBlock x:Name="Wd" Grid.Row="2" HorizontalAlignment="Center" FontSize="10.5" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{Binding WeekDay}" />
+                                        </Grid>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                <Setter TargetName="Day" Property="FontWeight" Value="SemiBold" />
+                                                <Setter TargetName="Day" Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Border MaxWidth="360" Margin="0,0,0,40" Padding="14,8" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" CornerRadius="6" Visibility="{Binding HasHistory, Converter={StaticResource NotVis}}">
+                                <TextBlock Style="{StaticResource Muted}" TextAlignment="Center" Text="{l:T 'Keine Fehlversuche in diesem Zeitraum. Ruhig hier.', 'No failed logins in this period. Quiet here.'}" />
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Padding="20,16" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <ui:SymbolIcon Margin="0,0,8,0" FontSize="18" Foreground="{DynamicResource Ui.Accent}" Symbol="ClipboardTaskListLtr24" />
+                            <TextBlock Style="{StaticResource CardHead}" Text="{l:T 'Prüfungen', 'Checks'}" />
+                        </DockPanel>
+                        <ItemsControl Focusable="False" ItemsSource="{Binding Checks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ui:SymbolIcon Margin="0,1,10,0" VerticalAlignment="Top" FontSize="18" Style="{StaticResource ToneIcon}" Symbol="{Binding Icon}" Tag="{Binding Tone}" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                                            <TextBlock Margin="0,1,0,0" Style="{StaticResource Faint}" Text="{Binding Text}" />
+                                        </StackPanel>
+                                        <ui:Button Grid.Column="2" Margin="10,0,0,0" VerticalAlignment="Top" Command="{Binding Command}" Content="{Binding Action}" Visibility="{Binding HasAction, Converter={StaticResource Vis}}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Wer, woher, womit -->
+            <UniformGrid Margin="-6,12,-6,0" Columns="4">
+                <Border Margin="6,0" Padding="18,14" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,6">
+                            <ui:Button DockPanel.Dock="Right" Padding="8,4" Appearance="Transparent" Click="OnAllAddresses" Content="{l:T 'Alle', 'All'}" />
+                            <ui:SymbolIcon Margin="0,0,8,0" FontSize="18" Foreground="{DynamicResource Ui.Accent}" Symbol="LockClosed24" />
+                            <TextBlock Style="{StaticResource CardHead}" Text="{l:T 'Zuletzt gesperrt', 'Recently banned'}" />
+                        </DockPanel>
+                        <ItemsControl Focusable="False" ItemsSource="{Binding RecentBans}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,6,0,0">
+                                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Faint}" Text="{Binding UntilText}" />
+                                        <TextBlock Style="{StaticResource Mono}" Text="{Binding Ip}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SinceText}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Margin="0,6,0,0" Style="{StaticResource Faint}" Text="{l:T 'Gerade ist niemand gesperrt.', 'Nobody is banned right now.'}" Visibility="{Binding BannedCount, Converter={StaticResource NotVis}}" />
+                    </StackPanel>
+                </Border>
+                <Border Margin="6,0" Padding="18,14" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,6">
+                            <ui:SymbolIcon Margin="0,0,8,0" FontSize="18" Foreground="{DynamicResource Ui.Accent}" Symbol="PlugDisconnected24" />
+                            <TextBlock Style="{StaticResource CardHead}" Text="{l:T 'Angegriffene Dienste', 'Attacked services'}" />
+                        </DockPanel>
+                        <ItemsControl Focusable="False" ItemsSource="{Binding TopSources}" ItemTemplate="{StaticResource TopTemplate}" />
+                        <TextBlock Margin="0,6,0,0" Style="{StaticResource Faint}" Text="{l:T 'Noch nichts erkannt.', 'Nothing detected yet.'}" Visibility="{Binding HasHistory, Converter={StaticResource NotVis}}" />
+                    </StackPanel>
+                </Border>
+                <Border Margin="6,0" Padding="18,14" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,6">
+                            <ui:SymbolIcon Margin="0,0,8,0" FontSize="18" Foreground="{DynamicResource Ui.Accent}" Symbol="Person24" />
+                            <TextBlock Style="{StaticResource CardHead}" Text="{l:T 'Versuchte Benutzernamen', 'Tried user names'}" />
+                        </DockPanel>
+                        <ItemsControl Focusable="False" ItemsSource="{Binding TopUsers}" ItemTemplate="{StaticResource TopTemplate}" />
+                        <TextBlock Margin="0,6,0,0" Style="{StaticResource Faint}" Text="{l:T 'Noch nichts erkannt.', 'Nothing detected yet.'}" Visibility="{Binding HasHistory, Converter={StaticResource NotVis}}" />
+                    </StackPanel>
+                </Border>
+                <Border Margin="6,0" Padding="18,14" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,6">
+                            <ui:SymbolIcon Margin="0,0,8,0" FontSize="18" Foreground="{DynamicResource Ui.Accent}" Symbol="Globe24" />
+                            <TextBlock Style="{StaticResource CardHead}" Text="{l:T 'Hartnäckigste Adressen', 'Most persistent addresses'}" />
+                        </DockPanel>
+                        <ItemsControl Focusable="False" ItemsSource="{Binding TopAttackers}" ItemTemplate="{StaticResource TopTemplate}" />
+                        <TextBlock Margin="0,6,0,0" Style="{StaticResource Faint}" Text="{l:T 'Noch nichts erkannt.', 'Nothing detected yet.'}" Visibility="{Binding HasHistory, Converter={StaticResource NotVis}}" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
