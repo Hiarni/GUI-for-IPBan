@@ -10,6 +10,8 @@
 
 Übersicht mit Verlauf · Sperren und Entsperren · Whitelist und Blacklist · Regeln in Klartext · Live-Protokoll
 
+[Download](../../releases/latest) · [Wie es arbeitet](#wie-es-arbeitet) · [Funktionen](#funktionen) · [Änderungen](CHANGELOG.md)
+
 <sub>Windows 10/11 (64 Bit) · braucht ein installiertes IPBan und Administratorrechte · Deutsch und Englisch</sub>
 
 </div>

@@ -10,6 +10,8 @@
 
 Overview with history · Ban and unban · Whitelist and blacklist · Rules in plain words · Live log
 
+[Download](../../releases/latest) · [How it works](#how-it-works) · [Features](#features) · [Changelog](CHANGELOG.en.md)
+
 <sub>Windows 10/11 (64-bit) · needs an installed IPBan and admin rights · German and English</sub>
 
 </div>
