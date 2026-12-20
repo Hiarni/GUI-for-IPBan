@@ -12,6 +12,19 @@
 
 </div>
 
+## 1.1.3
+
+<details>
+<summary><picture><img align="absmiddle" src="https://cdn.jsdelivr.net/gh/Hiarni/GUI-for-IPBan@main/docs/badges/fix-de-1.svg" alt="1 Fehlerbehebung – Liste anzeigen"></picture></summary>
+
+<br>
+
+| Bereich | Was jetzt besser ist |
+|:--|:--|
+| <picture><img src="https://img.shields.io/badge/Start-3B82F6?style=flat-square" alt="Start"></picture> | Beim Programmstart steht „wird gelesen“ statt kurz „IPBan-Dienst fehlt“ |
+
+</details>
+
 ## 1.1.2
 
 - Weniger Last bei vielen Angriffen: ältere Logdateien werden nur einmal gelesen

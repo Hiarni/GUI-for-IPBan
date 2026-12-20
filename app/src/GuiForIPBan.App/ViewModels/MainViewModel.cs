@@ -175,7 +175,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsRunning), nameof(StatusTitle), nameof(StatusText), nameof(StatusTone), nameof(StatusIcon), nameof(CanStart), nameof(CanStop))]
-    private ServiceState _serviceState = ServiceState.Missing;
+    private ServiceState _serviceState = ServiceState.Unknown;
 
     [ObservableProperty] private bool _serviceBusy;
 
@@ -195,6 +195,7 @@ public sealed partial class MainViewModel : ObservableObject
         ServiceState.Starting => L.T("IPBan startet …", "IPBan is starting …"),
         ServiceState.Stopping => L.T("IPBan hält an …", "IPBan is stopping …"),
         ServiceState.Stopped => L.T("IPBan ist angehalten", "IPBan is stopped"),
+        ServiceState.Unknown => L.T("IPBan wird gelesen …", "Reading IPBan …"),
         _ => Install.Exists ? L.T("IPBan-Dienst fehlt", "IPBan service missing") : L.T("IPBan ist nicht installiert", "IPBan is not installed"),
     };
 
@@ -210,7 +211,7 @@ public sealed partial class MainViewModel : ObservableObject
     public string StatusTone => ServiceState switch
     {
         ServiceState.Running => "Ok",
-        ServiceState.Starting or ServiceState.Stopping => "Info",
+        ServiceState.Starting or ServiceState.Stopping or ServiceState.Unknown => "Info",
         ServiceState.Stopped => "Warn",
         _ => "Error",
     };

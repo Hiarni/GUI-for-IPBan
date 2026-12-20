@@ -57,6 +57,7 @@ public sealed partial class MainViewModel
         ServiceState.Starting => L.T("STARTET", "STARTING"),
         ServiceState.Stopping => L.T("HÄLT AN", "STOPPING"),
         ServiceState.Stopped => L.T("ANGEHALTEN", "STOPPED"),
+        ServiceState.Unknown => L.T("WIRD GELESEN", "READING"),
         _ => L.T("NICHT BEREIT", "NOT READY"),
     };
 
@@ -203,7 +204,7 @@ public sealed partial class MainViewModel
                 list.Add(new CheckRow(L.T("IPBan nicht gefunden", "IPBan not found"), L.T("Erst IPBan installieren, dann zeigt diese Oberfläche alles an.", "Install IPBan first, then this app shows everything."), "Error", SymbolRegular.ErrorCircle24, L.T("Herunterladen", "Download"), new AsyncRelayCommand(() => { OpenUrl("https://github.com/DigitalRuby/IPBan/releases"); return Task.CompletedTask; })));
                 break;
         }
-        if (ServiceState != ServiceState.Missing && Startup is StartMode.Manual or StartMode.Disabled)
+        if (ServiceState is not (ServiceState.Missing or ServiceState.Unknown) && Startup is StartMode.Manual or StartMode.Disabled)
         {
             list.Add(new CheckRow(L.T("Startet nicht mit Windows", "Does not start with Windows"), L.T("Nach einem Neustart wäre der PC ungeschützt, bis jemand IPBan von Hand startet.", "After a restart the PC would be unprotected until someone starts IPBan by hand."), "Warn", SymbolRegular.Warning24, L.T("Automatisch starten", "Start automatically"), new AsyncRelayCommand(() => SetStartupAsync(StartMode.Delayed))));
         }

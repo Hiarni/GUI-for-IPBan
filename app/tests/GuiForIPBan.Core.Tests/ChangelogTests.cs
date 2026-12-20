@@ -41,7 +41,8 @@ public class ChangelogTests
     {
         var e = Changelog.Load(german);
         Assert.NotEmpty(e);
-        Assert.NotEmpty(e[0].Points);
+        // eine Version darf auch nur Fehlerbehebungen haben (wie in build.yml)
+        Assert.True(e[0].Points.Length + e[0].Fixes.Length > 0);
         // die Version steht in der Projektdatei der App: ohne Changelog-Eintrag dazu schlägt der Test fehl
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "src", "GuiForIPBan.App", "GuiForIPBan.App.csproj"))) dir = dir.Parent;

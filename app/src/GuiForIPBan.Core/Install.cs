@@ -11,6 +11,8 @@ public enum ServiceState
     Starting,
     Running,
     Stopping,
+    // noch nicht eingelesen: nicht als „fehlt“ zeigen
+    Unknown,
 }
 
 public enum StartMode

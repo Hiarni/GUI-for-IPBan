@@ -12,6 +12,19 @@
 
 </div>
 
+## 1.1.3
+
+<details>
+<summary><picture><img align="absmiddle" src="https://cdn.jsdelivr.net/gh/Hiarni/GUI-for-IPBan@main/docs/badges/fix-en-1.svg" alt="1 bug fix – Show list"></picture></summary>
+
+<br>
+
+| Area | What is better now |
+|:--|:--|
+| <picture><img src="https://img.shields.io/badge/Start-3B82F6?style=flat-square" alt="Start"></picture> | On start the app shows “reading” instead of briefly “IPBan service missing” |
+
+</details>
+
 ## 1.1.2
 
 - Less load under heavy attack: older log files are read only once
