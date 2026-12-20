@@ -20,7 +20,7 @@ public sealed record AppRelease(Version Version, Uri? ZipUrl, string? Sha256 = n
     public bool SignedFor(bool installed) => installed ? SetupSigned && SetupUrl is not null : Signed && ZipUrl is not null;
 }
 
-/// <summary>Update aus den GitHub-Releases: ZIP laden, Prüfsumme und Version prüfen, EXE tauschen (aus Gimbo Converter, gekürzt).</summary>
+/// <summary>Update aus den GitHub-Releases: erst Signatur, Prüfsumme und Version prüfen.</summary>
 public static partial class AppUpdate
 {
     public const string Repo = "Hiarni/GUI-for-IPBan";
@@ -94,10 +94,7 @@ public static partial class AppUpdate
     /// <summary>Name des Setups in den Releases: „GUI-for-IPBan-Setup-vX.Y.Z.exe“ (build.yml).</summary>
     public const string SetupPrefix = "GUI-for-IPBan-Setup-";
 
-    /// <summary>
-    /// Installierte Fassung: Inno Setup legt seinen Deinstaller neben die EXE. Nur sie aktualisiert sich über das Setup
-    /// (wie Gimbo Wall), eine portable Kopie tauscht ihre EXE.
-    /// </summary>
+    /// <summary>Inno Setup legt seinen Deinstaller neben die EXE: aktualisiert sich über das Setup, portabel tauscht die EXE.</summary>
     public static bool IsInstalled(string exePath) =>
         Path.GetDirectoryName(exePath) is { Length: > 0 } dir && File.Exists(Path.Combine(dir, "unins000.exe"));
 
@@ -105,10 +102,7 @@ public static partial class AppUpdate
     public static bool IsDevBuild(string exePath) =>
         exePath.Contains(@"\bin\Debug\", StringComparison.OrdinalIgnoreCase) || exePath.Contains(@"\bin\Release\", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>
-    /// Lädt das Setup in den Programmordner (dort dürfen nur Administratoren schreiben), prüft Signatur, Prüfsumme und Version.
-    /// Gibt den Pfad zurück; <see cref="RunSetup"/> spielt es dann still ein.
-    /// </summary>
+    /// <summary>Lädt ins Programmverzeichnis, weil dort nur Administratoren schreiben dürfen.</summary>
     public static async Task<string> PrepareSetupAsync(HttpClient http, AppRelease release, string exePath, IProgress<double>? progress = null, CancellationToken ct = default)
     {
         if (!release.SetupSigned || release.SetupUrl is null)
@@ -134,8 +128,8 @@ public static partial class AppUpdate
     }
 
     /// <summary>
-    /// Startet das geprüfte Setup still. Es schließt dieses Programm (Restart Manager), ersetzt die Dateien und startet die neue
-    /// Fassung mit „--nach-update“ (siehe [Run] in GuiForIPBan.iss); <paramref name="minimized"/> reicht „--minimized“ weiter.
+    /// Setup schließt dieses Programm (Restart Manager) und startet die neue Fassung mit „--nach-update“
+    /// (siehe [Run] in GuiForIPBan.iss).
     /// </summary>
     public static Process? RunSetup(string setup, bool minimized) =>
         Process.Start(new ProcessStartInfo(setup, "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-" + (minimized ? " /AppArgs=--minimized" : ""))
@@ -173,8 +167,8 @@ public static partial class AppUpdate
     }
 
     /// <summary>
-    /// Die Release-Notizen enden mit einem unsichtbaren Block, je Paket „&lt;Name&gt; &lt;Signatur base64&gt;“,
-    /// signiert über „&lt;Name&gt;\n&lt;sha256 klein&gt;“ (Werkzeug GitHub-Tools\release-signing, wie Gimbo Wall).
+    /// Unsichtbarer Block am Ende der Notizen, je Paket „&lt;Name&gt; &lt;Signatur base64&gt;“,
+    /// signiert über „&lt;Name&gt;\n&lt;sha256 klein&gt;“.
     /// </summary>
     internal static bool IsSigned(string? notes, string assetName, string sha256, string publicKey)
     {
@@ -207,10 +201,7 @@ public static partial class AppUpdate
         }
     }
 
-    /// <summary>
-    /// Lädt das Update und legt die neue EXE und ihre DLLs als „….new“ neben die laufenden. Nichts wird ersetzt, wenn etwas nicht stimmt.
-    /// Gibt die Pfade der neuen Dateien zurück (für <see cref="Swap"/>).
-    /// </summary>
+    /// <summary>Legt die neuen Dateien als „….new“ neben die laufenden; nichts wird ersetzt, wenn etwas nicht stimmt.</summary>
     public static async Task<IReadOnlyList<string>> PrepareAsync(HttpClient http, AppRelease release, string exePath, IProgress<double>? progress = null, CancellationToken ct = default)
     {
         // ohne Release-Signatur nichts laden: ein übernommenes GitHub-Konto allein darf kein Update verteilen können
@@ -232,8 +223,7 @@ public static partial class AppUpdate
                             ?? throw new InvalidOperationException(L.T("Im Update fehlt das Programm.", "The update does not contain the program."));
                 fresh.Add(newExe);
                 entry.ExtractToFile(newExe);
-                // Liegen DLLs in der ZIP (so war es bei 1.1.0), gehören sie zur selben Fassung und werden mit getauscht.
-                // Seit 1.1.1 ist die portable Fassung eine einzelne EXE; die installierte aktualisiert sich über das Setup.
+                // Liegen DLLs in der ZIP, gehören sie zur selben Fassung und werden mit getauscht.
                 foreach (var dll in zip.Entries.Where(e => e.FullName == e.Name && IsProgramDll(e.Name)))
                 {
                     var target = Path.Combine(dir, dll.Name + ".new");
@@ -269,10 +259,7 @@ public static partial class AppUpdate
     public static bool IsProgramDll(string name) =>
         name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && !name.StartsWith('.');
 
-    /// <summary>
-    /// Tauscht die laufenden Dateien gegen die neuen (Windows erlaubt das Umbenennen einer laufenden EXE und geladener DLLs).
-    /// Scheitert ein Schritt, kommt alles Getauschte zurück.
-    /// </summary>
+    /// <summary>Windows erlaubt, laufende EXE und geladene DLLs umzubenennen. Scheitert ein Schritt, kommt alles zurück.</summary>
     public static void Swap(IReadOnlyList<string> fresh)
     {
         var done = new List<string>();

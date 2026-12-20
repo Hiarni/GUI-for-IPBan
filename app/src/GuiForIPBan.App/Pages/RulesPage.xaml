@@ -17,7 +17,6 @@
             <Setter Property="MaxDecimalPlaces" Value="0" />
             <Setter Property="ClearButtonEnabled" Value="False" />
         </Style>
-        <!-- Zeitangabe: Zahl und Einheit; bei „dauerhaft“ ohne Zahl -->
         <DataTemplate DataType="{x:Type vm:DurationEdit}">
             <StackPanel Orientation="Horizontal">
                 <ui:NumberBox Width="132" Margin="0,0,8,0" ClearButtonEnabled="False" MaxDecimalPlaces="0" Maximum="9999" Minimum="1" Value="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" Visibility="{Binding IsForever, Converter={StaticResource NotVis}}" />
@@ -184,7 +183,6 @@
             </TabItem>
         </TabControl>
 
-        <!-- Leiste für ungespeicherte Änderungen -->
         <Border Grid.Row="3" MaxWidth="{StaticResource PageNarrow}" Margin="0,10,12,0" Padding="16,10" Style="{StaticResource Card}" Visibility="{Binding HasChanges, Converter={StaticResource Vis}}">
             <DockPanel>
                 <WrapPanel DockPanel.Dock="Right">

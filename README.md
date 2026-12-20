@@ -8,9 +8,9 @@
 
 **Oberfläche für [IPBan](https://github.com/DigitalRuby/IPBan) unter Windows: sehen, was gesperrt ist, und alles einstellen, ohne XML von Hand.**
 
-Übersicht mit Live-Ticker · Sperren und Entsperren · Whitelist und Blacklist · Regeln in Klartext · Live-Protokoll
+**Live-Übersicht** · **Sperren mit einem Klick** · **Regeln in Klartext** · **eigene IP geschützt** · **signierte Updates**
 
-[Download](../../releases/latest) · [Installieren](#installieren) · [Wie es arbeitet](#wie-es-arbeitet) · [Funktionen](#funktionen) · [Änderungen](CHANGELOG.md)
+[Download](../../releases/latest) · [Schnellstart](#schnellstart) · [Funktionen](#funktionen) · [Änderungen](CHANGELOG.md)
 
 <sub>Windows 10/11 (64 Bit) · braucht ein installiertes IPBan und Administratorrechte · Deutsch und Englisch</sub>
 
@@ -36,42 +36,39 @@
 </tr>
 </table>
 
-## Installieren
+## Schnellstart
 
-Unter [Releases](../../releases/latest) gibt es beides:
+1. [IPBan](https://github.com/DigitalRuby/IPBan) installieren, falls noch nicht geschehen.
+2. Unter [Releases](../../releases/latest) das **Setup** laden und ausführen (nötig für den Autostart) oder die **portable** ZIP entpacken.
+3. Starten und die UAC-Abfrage bestätigen. Kein .NET nötig.
 
-- **Setup** (empfohlen): `GUI-for-IPBan-Setup-vX.Y.Z.exe` installiert nach `C:\Program Files\GUI for IPBan`, mit Startmenü-Eintrag; entfernen über Windows-Einstellungen → Apps. Nur die installierte Fassung kann mit Windows starten.
-- **Portabel:** `GUI-for-IPBan-vX.Y.Z.zip` entpacken und `GuiForIPBan.exe` starten: eine einzelne EXE, ohne Installation.
-
-Beide brauchen ein installiertes IPBan und Administratorrechte, aber kein .NET. Updates holt sich das Programm selbst (Einstellungen → Programm) und nimmt nur Pakete mit gültiger Signatur an: die installierte Fassung spielt dafür still das neue Setup ein, die portable tauscht ihre EXE. Windows SmartScreen kann beim ersten Start warnen, weil das Programm nicht mit einem gekauften Zertifikat signiert ist: „Weitere Informationen“ → „Trotzdem ausführen“.
-
-## Wie es arbeitet
-
-GUI für IPBan ist ein eigenes Programm neben dem IPBan-Dienst und nutzt nur die Wege, die IPBan selbst dafür vorsieht:
-
-| Was | Wie |
-|---|---|
-| Gesperrte und beobachtete Adressen | liest `ipban.sqlite`, nur lesend |
-| Sperren und Entsperren | legt `ban*.txt` / `unban*.txt` in den IPBan-Ordner; der Dienst holt sie beim nächsten Durchlauf ab |
-| Einstellungen | schreibt nur in `ipban.override.config` (bleibt bei IPBan-Updates erhalten, vorher Sicherung `*.bak`); `ipban.config` bleibt unberührt |
-| Dienst | Start, Halt, Neustart und Startart über den Windows-Dienst `IPBAN` |
-| Verlauf und Ranglisten | wertet die IPBan-Protokolle (`logfile*.txt`) aus |
-
-Läuft GUI für IPBan nicht, arbeitet IPBan ganz normal weiter.
+SmartScreen kann beim ersten Start warnen (kein gekauftes Zertifikat): „Weitere Informationen“ → „Trotzdem ausführen“.
 
 ## Funktionen
 
-- **Übersicht:** Zustand des Dienstes; ein Ring zeigt, wie die Fehlversuche der letzten 7, 14 oder 30 Tage ausgingen (zur Sperre geführt, noch beobachtet, vergessen); Sperren und Fehlversuche mit Verlauf je Tag; Live-Ticker der letzten Ereignisse; angegriffene Dienste, versuchte Benutzernamen, hartnäckigste Adressen.
-- **Prüfungen:** warnt, wenn der Dienst nicht läuft oder nicht mit Windows startet, die Windows-Überwachung „Anmelden: Fehler“ aus ist (ohne sie erkennt IPBan keine RDP-Angriffe, mit Knopf zum Einschalten), die eigene öffentliche IP nicht auf der Whitelist steht oder IPBan Fehler meldet.
-- **Adressen:** suchen, filtern, mehrere markieren; entsperren, sofort sperren, „Immer erlauben“ (Whitelist und entsperren), kopieren, bei AbuseIPDB nachschlagen. Die eigene IP lässt sich nicht aus Versehen sperren.
-- **Listen:** Whitelist und Blacklist mit IPs, Netzen, Rechnernamen oder URLs; eigene öffentliche IP und Heimnetz mit einem Klick.
-- **Regeln:** Fehlversuche bis zur Sperre, Sperrdauer in mehreren Stufen, Ausnahmen, Benutzernamen-Whitelist, Durchlaufzeit, Startart, gemeinsame Sperrlisten, Programme bei Sperre. Zeiten als Zahl und Einheit statt `TT:HH:MM:SS`, Prüfung vor dem Speichern.
-- **Quellen:** welche Ereignisprotokolle und Logdateien IPBan überwacht und welche es auf diesem PC wirklich gibt.
-- **Protokoll:** das IPBan-Protokoll live, mit Filtern und Suche.
-- **Infobereich:** Symbol neben der Uhr mit dem Zustand von IPBan (gelber oder roter Punkt, wenn es nicht schützt) und einem Menü; Schließen und Minimieren legen das Fenster auf Wunsch dorthin. Auf Wunsch eine kleine Hinweis-Karte bei neuen Sperren oder wenn der Dienst stehen bleibt.
-- **Mit Windows starten:** auf Wunsch nur im Infobereich, ohne UAC-Abfrage über die Aufgabenplanung.
-- **Programm-Update:** prüft GitHub beim Start und alle 6 Stunden, zeigt die Neuerungen und installiert auf Wunsch selbst; der Changelog ist eingebaut.
-- **Aussehen:** dunkles und helles Design (oder wie Windows), Deutsch und Englisch.
+| Bereich | Was es kann |
+|---|---|
+| Übersicht | Dienstzustand, Ring der Fehlversuche, Verlauf je Tag, Live-Ticker, Ranglisten |
+| Prüfungen | warnt bei gestopptem Dienst, fehlender Anmelde-Überwachung (RDP) oder eigener IP nicht auf der Whitelist, mit Knopf zum Beheben |
+| Adressen | suchen, sperren, entsperren, immer erlauben, bei AbuseIPDB nachschlagen |
+| Listen | Whitelist und Blacklist mit IPs, Netzen, Namen und URLs |
+| Regeln | Fehlversuche, Sperrstufen, Ausnahmen und mehr in Klartext, geprüft vor dem Speichern |
+| Quellen und Protokoll | was IPBan überwacht, das Log live mit Filtern |
+| Programm | Infobereich mit Hinweisen, Autostart, Update, hell und dunkel, Deutsch und Englisch |
+
+## Was geht, was nicht
+
+- Ein eigenes Programm neben dem Dienst `IPBAN`: liest `ipban.sqlite` nur lesend, sperrt über `ban*.txt`/`unban*.txt` und schreibt Einstellungen nur in `ipban.override.config`. IPBan arbeitet auch ohne die Oberfläche weiter.
+- Kein Ersatz für IPBan und kein Ersatz für dessen kostenpflichtige Fassung; nur Windows, nur ein lokales IPBan.
+- Einstellungen, die die Oberfläche nicht kennt, bleiben erhalten und lassen sich im Editor öffnen.
+
+## Verlässlichkeit
+
+Die Oberfläche ändert nichts an IPBan selbst und geht nur über die Dateien, die IPBan dafür vorsieht: vor jedem Speichern legt sie eine Sicherung `*.bak` an, die eigene IP lässt sich nicht sperren, und Updates werden nur mit gültiger Signatur installiert.
+
+## Verbindungen
+
+Von selbst spricht das Programm nur mit GitHub (`api.github.com` und die Release-Downloads), um nach Updates zu suchen. Links zu AbuseIPDB, IPBan und IPThreat öffnen sich erst auf Klick im Browser.
 
 ## Bauen
 
@@ -80,12 +77,8 @@ dotnet build app\GuiForIPBan.sln -c Release
 dotnet test app\tests\GuiForIPBan.Core.Tests
 ```
 
-`-p:Dev=true` baut ohne Adminpflicht (zum Testen; Dienst und Dateien im Programmordner lassen sich dann nicht ändern). Mit `--page Rules` (oder `Addresses`, `Log` …) startet das Programm auf einer anderen Seite als der Übersicht.
-
-## Hinweis
-
-IPBan stammt von [DigitalRuby](https://github.com/DigitalRuby/IPBan). GUI für IPBan ist ein eigenständiges Projekt und nicht mit DigitalRuby verbunden. Es enthält keinen Code von IPBan und steuert es nur über die dafür vorgesehenen Dateien und den Windows-Dienst.
+`-p:Dev=true` baut ohne Adminpflicht, dann nur lesend.
 
 ## Lizenz
 
-[MIT](LICENSE) · © 2026 Hiarni
+[MIT](LICENSE) · © 2026 Hiarni, ohne Gewähr. Mitgelieferte Bibliotheken (.NET, WPF-UI, CommunityToolkit.Mvvm, Microsoft.Data.Sqlite mit SQLite) stehen unter ihren eigenen Lizenzen. IPBan stammt von [DigitalRuby](https://github.com/DigitalRuby/IPBan); dieses Projekt ist nicht damit verbunden und enthält keinen Code davon. Nur auf Rechnern einsetzen, die du verwalten darfst.

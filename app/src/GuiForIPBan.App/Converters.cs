@@ -42,7 +42,7 @@ public sealed class TextVisConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => Binding.DoNothing;
 }
 
-/// <summary>Zahl über 0 = true (Knöpfe nur mit Auswahl aktiv).</summary>
+/// <summary>Zahl über 0 = true.</summary>
 public sealed class AnyConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value is int i && i > 0;
@@ -50,7 +50,6 @@ public sealed class AnyConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => Binding.DoNothing;
 }
 
-/// <summary>Index ab 0 als Nummer ab 1 („Stufe 1“).</summary>
 public sealed class PlusOneConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value is int i ? (i + 1).ToString(culture) : "";
@@ -58,7 +57,6 @@ public sealed class PlusOneConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => Binding.DoNothing;
 }
 
-/// <summary>Nicht leerer Text = true (abhängige Einstellung nur mit Inhalt darüber aktiv).</summary>
 public sealed class HasTextConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => !string.IsNullOrWhiteSpace(value as string);
@@ -66,7 +64,7 @@ public sealed class HasTextConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => Binding.DoNothing;
 }
 
-/// <summary>Text in Großbuchstaben (Überzeilen), in der Sprache der Oberfläche.</summary>
+/// <summary>In der Sprache der Oberfläche.</summary>
 public sealed class UpperConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => (value as string ?? "").ToUpper(L.Culture);

@@ -40,7 +40,6 @@ public sealed class AppSettings
 
     public WindowPlace? Window { get; set; }
 
-    /// <summary>Symbol im Infobereich (Taskleiste rechts) zeigen.</summary>
     public bool ShowTrayIcon { get; set; } = true;
 
     /// <summary>Schließen-Knopf versteckt das Fenster nur; beendet wird über das Menü im Infobereich.</summary>
@@ -64,10 +63,7 @@ public sealed class AppSettings
     /// <summary>Für diese Version kam schon ein Hinweis „Update ist da“.</summary>
     public string UpdateNotified { get; set; } = "";
 
-    /// <summary>
-    /// Eigene Adressen, wie IPBan sie zuletzt beim Start ins Log schrieb. Läuft der Dienst länger, als NLog Archive aufhebt,
-    /// stehen sie in keinem Log mehr; der Schutz vor dem Sperren der eigenen IP braucht sie trotzdem.
-    /// </summary>
+    /// <summary>Wie IPBan sie zuletzt beim Start ins Log schrieb; NLog löscht alte Archive.</summary>
     public string KnownPublicIp { get; set; } = "";
     public string KnownLocalIp { get; set; } = "";
 

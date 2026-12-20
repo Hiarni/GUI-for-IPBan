@@ -45,7 +45,6 @@
             </RadioButton>
         </WrapPanel>
 
-        <!-- Leerzustand -->
         <Border Grid.Row="3" Style="{StaticResource Card}" Visibility="{Binding HasRows, Converter={StaticResource NotVis}}">
             <StackPanel MaxWidth="540" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <ui:SymbolIcon HorizontalAlignment="Center" FontSize="48" Foreground="{DynamicResource Ui.Accent}" Symbol="ShieldCheckmark24" />

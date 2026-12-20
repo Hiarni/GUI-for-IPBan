@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Versionsnummer fuer ein Release, z.B. v1.0.0 (leer = nur bauen)'
+        description: 'Tag vX.Y.Z für ein Release (leer = nur bauen)'
         required: false
         default: ''
 
-# Ein neuer Push bricht den alten Lauf desselben Zweigs ab; Tag-Builds und Releases von Hand laufen immer zu Ende.
+# Tags und Releases von Hand laufen immer zu Ende, sonst bricht ein neuer Lauf den alten ab.
 concurrency:
   group: build-${{ github.ref }}-${{ inputs.version || 'ci' }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') && !inputs.version }}
@@ -68,8 +68,7 @@ jobs:
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
 
-      # Fürs Setup ohne Selbst-Entpacken: die nativen DLLs (WPF, SQLite) liegen dann neben der EXE im Programme-Ordner,
-      # den nur Administratoren ändern können, statt im Temp-Ordner. Wichtig für den Autostart mit höchsten Rechten.
+      # Setup: native DLLs neben der EXE statt im Temp-Ordner, sonst wäre der Autostart mit höchsten Rechten unsicher.
       - name: Programm fuers Setup bauen (EXE mit DLLs daneben)
         timeout-minutes: 20
         run: >
@@ -81,7 +80,7 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item 'LICENSE' 'publish\LICENSE.txt'
-          # Portabel: eine einzelne EXE (die nativen DLLs entpackt .NET beim Start selbst). Ohne Autostart, darum unbedenklich.
+          # Portabel: eine einzelne EXE; ohne Autostart ist das Entpacken in den Temp-Ordner unbedenklich.
           Compress-Archive -Path 'publish\GuiForIPBan.exe', 'publish\LICENSE.txt' -DestinationPath 'GUI-for-IPBan.zip' -CompressionLevel Optimal
           Get-Item 'publish\GuiForIPBan.exe', 'GUI-for-IPBan.zip' | Format-Table Name, Length
 
@@ -101,7 +100,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "ISCC scheiterte (Exit-Code $LASTEXITCODE)" }
           Get-Item 'setup-out\GUI-for-IPBan-Setup.exe' | Format-Table Name, Length
 
-      # Fuer ein Release muessen Setup und ZIP ankommen (der Release-Job holt sie hier ab), sonst darf das Hochladen scheitern.
+      # Für ein Release müssen Setup und ZIP ankommen, sonst darf das Hochladen scheitern.
       - uses: actions/upload-artifact@v7
         continue-on-error: ${{ steps.version.outputs.version == '' }}
         with:
@@ -135,9 +134,8 @@ jobs:
           VERSION: ${{ needs.windows.outputs.version }}
           PRERELEASE: ${{ needs.windows.outputs.prerelease }}
         run: |
-          # Notizen aus CHANGELOG.md (Deutsch) und CHANGELOG.en.md (Englisch), Abschnitt "## X.Y.Z"
           $ver = $env:VERSION -replace '^v', ''
-          # Hauptpunkte ("- ") und den aufklappbaren Block <details> ... </details> mit den Fehlerbehebungen
+          # Hauptpunkte ("- ") und der <details>-Block mit den Fehlerbehebungen
           function Get-Section($file) {
             $on = $false; $d = $false
             foreach ($line in Get-Content $file -Encoding utf8) {
@@ -162,7 +160,7 @@ jobs:
           $defix = @(Get-FixBlock 'CHANGELOG.md')
           $enfix = @(Get-FixBlock 'CHANGELOG.en.md')
           $rows = { param($b) @($b | Where-Object { $_ -match '^\| <' }).Count }
-          # Eine Version darf auch nur Fehlerbehebungen haben (nur der <details>-Block, kein Hauptpunkt)
+          # eine Version darf auch nur Fehlerbehebungen haben
           if (($de.Count -eq 0 -and (& $rows $defix) -eq 0) -or $de.Count -ne $en.Count -or (& $rows $defix) -ne (& $rows $enfix)) {
             Write-Output "::error::$ver fehlt in CHANGELOG.md/CHANGELOG.en.md oder die Punkte passen nicht zusammen."
             exit 1
@@ -172,7 +170,7 @@ jobs:
           Copy-Item 'GUI-for-IPBan.zip' $zip
           $setup = "GUI-for-IPBan-Setup-$env:VERSION.exe"
           Copy-Item 'setup-out/GUI-for-IPBan-Setup.exe' $setup
-          # Prüfsummen in die Notizen: das Signier-Werkzeug vergleicht sie mit den Dateien, bevor es signiert
+          # das Signier-Werkzeug vergleicht diese Prüfsummen mit den Dateien
           $hs = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
           $hz = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
           $notes = @(
@@ -180,12 +178,12 @@ jobs:
             $de
             ''
             Get-Fixes $defix
-            "**Setup** (empfohlen): ``GUI-for-IPBan-Setup-$env:VERSION.exe`` ausführen, installiert in den Ordner Programme, mit Startmenü-Eintrag und Deinstallation; nur so geht der Autostart. **Portabel**: ``GUI-for-IPBan-$env:VERSION.zip`` entpacken und ``GuiForIPBan.exe`` starten. Braucht ein installiertes [IPBan](https://github.com/DigitalRuby/IPBan) und Administratorrechte, kein .NET. Nicht mit DigitalRuby verbunden.", ''
+            "**Setup** (empfohlen, nötig für den Autostart) oder **portabel** (ZIP entpacken). Braucht [IPBan](https://github.com/DigitalRuby/IPBan) und Adminrechte, kein .NET. Nicht mit DigitalRuby verbunden.", ''
             '### <img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ec-1f1e7.svg" width="18" alt="GB"> English', ''
             $en
             ''
             Get-Fixes $enfix
-            "**Setup** (recommended): run ``GUI-for-IPBan-Setup-$env:VERSION.exe``, installs to Program Files, with a Start menu entry and uninstaller; autostart only works this way. **Portable**: unzip ``GUI-for-IPBan-$env:VERSION.zip`` and run ``GuiForIPBan.exe``. Needs an installed [IPBan](https://github.com/DigitalRuby/IPBan) and administrator rights, no .NET. Not affiliated with DigitalRuby.", ''
+            "**Setup** (recommended, needed for autostart) or **portable** (unzip). Needs [IPBan](https://github.com/DigitalRuby/IPBan) and admin rights, no .NET. Not affiliated with DigitalRuby.", ''
             '<!--'
             for ($i = 0; $i -lt $de.Count; $i++) { '- ' + ($de[$i] -replace '^\* ', '') + ' · ' + ($en[$i] -replace '^\* ', '') }
             '-->', ''
@@ -193,12 +191,11 @@ jobs:
             '| Datei / File | SHA-256 |', '|---|---|'
             "| ``$setup`` | ``$hs`` |"
             "| ``$zip`` | ``$hz`` |", ''
-            "<img src='https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e9-1f1ea.svg' width='18' alt='DE'> [Einrichtung]($url/README.md) · [Alle Änderungen]($url/CHANGELOG.md) &nbsp;·&nbsp; <img src='https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ec-1f1e7.svg' width='18' alt='GB'> [Setup]($url/README.en.md) · [Changelog]($url/CHANGELOG.en.md)"
+            "[Alle Änderungen]($url/CHANGELOG.md) · [All changes]($url/CHANGELOG.en.md)"
           ) -join "`n"
           [IO.File]::WriteAllText((Join-Path $PWD 'notes.md'), $notes, [Text.UTF8Encoding]::new($false))
-          # Das Release entsteht als Entwurf: veröffentlicht wird es erst, wenn die Prüfsummen am PC des Entwicklers
-          # signiert sind (GitHub-Tools\release-signing). Ohne Signatur nimmt die App das Update nicht an.
-          # Gibt es das Release schon (erneuter Lauf), Dateien ersetzen, Notizen erneuern und zurück auf Entwurf; der Tag bleibt.
+          # Nur als Entwurf: veröffentlicht wird nach dem Signieren am PC des Entwicklers, ohne Signatur nimmt die App kein Update an.
+          # Erneuter Lauf: Dateien und Notizen ersetzen, zurück auf Entwurf (danach neu signieren).
           $PSNativeCommandUseErrorActionPreference = $false
           gh release view "$env:VERSION" --json tagName 2>&1 | Out-Null
           if ($LASTEXITCODE -eq 0) {

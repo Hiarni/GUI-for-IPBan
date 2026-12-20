@@ -23,7 +23,7 @@ public partial class MainWindow : FluentWindow
         foreach (var tab in AllTabs()) tab.Checked += (_, _) => Show(tab.Tag as string);
         // Kein Zurück per Rücktaste oder Maustaste: die Reiter sind die einzige Navigation
         Host.Navigated += (_, _) => { while (Host.CanGoBack) Host.RemoveBackEntry(); };
-        // Startseite nicht speichern: immer die Übersicht (Gimbo-Oberflaeche.md)
+        // Startseite nicht speichern: immer die Übersicht
         Loaded += (_, _) => NavigateTo(StartPage());
         Closing += (_, e) =>
         {
@@ -54,7 +54,6 @@ public partial class MainWindow : FluentWindow
     /// <summary>Zustand vor dem Minimieren, damit ein maximiertes Fenster maximiert zurückkommt.</summary>
     public WindowState RestoreState { get; private set; } = WindowState.Normal;
 
-    /// <summary>Fenster liegt jetzt nur noch im Infobereich.</summary>
     public event Action? HiddenToTray;
 
     private IEnumerable<RadioButton> AllTabs() => Tabs.Children.OfType<RadioButton>().Append(SettingsTab);
@@ -110,7 +109,7 @@ public partial class MainWindow : FluentWindow
         if (p.Maximized) WindowState = WindowState.Maximized;
     }
 
-    /// <summary>Ursprüngliche Größe, mittig auf dem Arbeitsbereich, nicht maximiert (Karte „Fenstergröße“).</summary>
+    /// <summary>Ursprüngliche Größe, mittig auf dem Arbeitsbereich, nicht maximiert.</summary>
     public void ResetPlace()
     {
         WindowState = WindowState.Normal;

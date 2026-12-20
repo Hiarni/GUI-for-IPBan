@@ -1,6 +1,6 @@
 namespace GuiForIPBan.App.Services;
 
-/// <summary>Nur ein Programm gleichzeitig. Ein zweiter Start holt das laufende Fenster nach vorn und beendet sich.</summary>
+/// <summary>Ein zweiter Start holt das laufende Fenster nach vorn und beendet sich.</summary>
 public sealed class SingleInstance : IDisposable
 {
     private const string MutexName = @"Local\GuiForIPBan.Instanz";

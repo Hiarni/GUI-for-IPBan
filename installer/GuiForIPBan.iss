@@ -1,13 +1,6 @@
-; GUI for IPBan - Setup (Inno Setup 6), nach dem Setup von Gimbo Covery
-; Gebaut im GitHub-Workflow nach "dotnet publish":
-;   iscc /DAppVersion=1.1.1 /DSourceDir=..\publish-setup installer\GuiForIPBan.iss
-; (publish-setup braucht GuiForIPBan.exe, die DLLs daneben und LICENSE.txt, siehe build.yml)
-; Ergebnis: setup-out\GUI-for-IPBan-Setup.exe (der Workflow benennt sie mit Version um).
-; Die AppId ist fest: unter ihr findet Windows die Installation bei jedem Update wieder.
-;
-; Installiert nach "Programme" mit Administratorrechten, die nativen DLLs (WPF, SQLite) liegen neben der EXE statt im
-; Temp-Ordner entpackt: nur dort ist der Autostart mit höchsten Rechten sicher. Updates aus dem Programm laden dieses
-; Setup (signiert) und spielen es still ein (/VERYSILENT, /AppArgs=--minimized), siehe AppUpdate.RunSetup.
+; GUI for IPBan - Setup (Inno Setup 6), gebaut in build.yml mit /DAppVersion und /DSourceDir.
+; AppId fest: darunter findet Windows die Installation bei jedem Update wieder.
+; Native DLLs neben der EXE statt im Temp-Ordner: nur so ist der Autostart mit höchsten Rechten sicher.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -58,7 +51,7 @@ OutputDir=..\setup-out
 OutputBaseFilename=GUI-for-IPBan-Setup
 Compression=lzma2/max
 SolidCompression=yes
-; Läuft das Programm noch, schließt Setup es über den Restart Manager (es speichert dabei seine Einstellungen)
+; schließt das laufende Programm über den Restart Manager (es speichert dabei seine Einstellungen)
 CloseApplications=force
 RestartApplications=no
 ShowLanguageDialog=auto
@@ -82,15 +75,14 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
-; Update aus dem Programm (AppUpdate.RunSetup, still): danach die neue Fassung wieder starten, auf Wunsch nur im Infobereich
+; Update aus dem Programm (still): neue Fassung wieder starten
 Filename: "{app}\{#AppExe}"; Parameters: "--nach-update {param:AppArgs|}"; Flags: nowait; Check: WizardSilent
 
 [UninstallRun]
-; Autostart-Aufgabe aus den Einstellungen des Programms (Services\Autostart.cs) mit entfernen
 Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""GUI for IPBan"" /F"; Flags: runhidden; RunOnceId: "DelAutostart"
 
 [UninstallDelete]
-; Reste eines Updates aus dem Programm heraus (AppUpdate.cs: .exe.old/.exe.new, Download im Programmordner)
+; Reste eines Updates
 Type: files; Name: "{app}\{#AppExe}.old"
 Type: files; Name: "{app}\{#AppExe}.new"
 Type: files; Name: "{app}\.update-*"

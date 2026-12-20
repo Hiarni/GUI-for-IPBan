@@ -11,7 +11,7 @@ using TextBox = Wpf.Ui.Controls.TextBox;
 
 namespace GuiForIPBan.App.ViewModels;
 
-/// <summary>Eine Zeile der Adressliste. Bleibt beim Auffrischen dasselbe Objekt, damit Auswahl und Bildlauf stehen bleiben.</summary>
+/// <summary>Bleibt beim Auffrischen dasselbe Objekt, damit Auswahl und Bildlauf stehen bleiben.</summary>
 public sealed partial class IpRow : ObservableObject
 {
     public IpRow(string ip) => Ip = ip;

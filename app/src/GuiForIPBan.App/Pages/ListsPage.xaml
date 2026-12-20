@@ -8,7 +8,6 @@
     Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     ScrollViewer.CanContentScroll="False">
     <Page.Resources>
-        <!-- Ein Eintrag: Symbol der Art, Text, Art als Chip, Entfernen -->
         <DataTemplate x:Key="EntryTemplate">
             <Border Padding="12,8" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
                 <Grid>
@@ -41,7 +40,6 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Whitelist -->
                 <Border VerticalAlignment="Top" Style="{StaticResource Card}">
                     <StackPanel>
                         <StackPanel Margin="18,16,18,12">
@@ -73,7 +71,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Blacklist -->
                 <Border Grid.Column="2" VerticalAlignment="Top" Style="{StaticResource Card}">
                     <StackPanel>
                         <StackPanel Margin="18,16,18,12">

@@ -3,10 +3,7 @@ using System.Windows.Media;
 
 namespace GuiForIPBan.App.Controls;
 
-/// <summary>
-/// Ring mit bis zu drei Anteilen (im Uhrzeigersinn ab 12 Uhr), Rest als Spur. Erkennungszeichen der Übersicht:
-/// wie die Fehlversuche ausgingen (zur Sperre geführt, noch beobachtet, vergessen).
-/// </summary>
+/// <summary>Bis zu drei Anteile im Uhrzeigersinn ab 12 Uhr, Rest als Spur.</summary>
 public sealed class Ring : FrameworkElement
 {
     private static FrameworkPropertyMetadata Meta(object value) => new(value, FrameworkPropertyMetadataOptions.AffectsRender);
@@ -19,13 +16,11 @@ public sealed class Ring : FrameworkElement
     public static readonly DependencyProperty TrackBrushProperty = DependencyProperty.Register(nameof(TrackBrush), typeof(Brush), typeof(Ring), Meta(Brushes.DimGray));
     public static readonly DependencyProperty ThicknessProperty = DependencyProperty.Register(nameof(Thickness), typeof(double), typeof(Ring), Meta(14d));
 
-    /// <summary>Erster Anteil (Akzent).</summary>
     public double First { get => (double)GetValue(FirstProperty); set => SetValue(FirstProperty, value); }
 
-    /// <summary>Zweiter Anteil.</summary>
     public double Second { get => (double)GetValue(SecondProperty); set => SetValue(SecondProperty, value); }
 
-    /// <summary>Dritter Anteil, in der Farbe der Spur (zählt nur für die Aufteilung).</summary>
+    /// <summary>In der Farbe der Spur, zählt nur für die Aufteilung.</summary>
     public double Third { get => (double)GetValue(ThirdProperty); set => SetValue(ThirdProperty, value); }
 
     public Brush FirstBrush { get => (Brush)GetValue(FirstBrushProperty); set => SetValue(FirstBrushProperty, value); }

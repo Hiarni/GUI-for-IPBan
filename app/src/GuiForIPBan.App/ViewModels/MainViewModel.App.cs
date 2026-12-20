@@ -7,12 +7,9 @@ using Wpf.Ui.Controls;
 
 namespace GuiForIPBan.App.ViewModels;
 
-/// <summary>Das Programm selbst: Infobereich, Autostart, Installation und Update (wie in den Gimbo-Apps).</summary>
 public sealed partial class MainViewModel
 {
-    // ---------- Infobereich und Fenster ----------
 
-    /// <summary>Für App: Symbol zeigen oder verstecken.</summary>
     public event Action? TrayChanged;
 
     public bool ShowTrayIcon
@@ -39,7 +36,6 @@ public sealed partial class MainViewModel
         OnPropertyChanged(name);
     }
 
-    /// <summary>Neue Sperren seit dem letzten Einlesen (für den Hinweis im Infobereich).</summary>
     public event Action<IReadOnlyList<string>>? NewBans;
 
     /// <summary>Der Dienst lief und steht jetzt (angehalten oder abgestürzt).</summary>
@@ -58,10 +54,7 @@ public sealed partial class MainViewModel
 
     private void MarkOwnStop() => _lastState = ServiceState.Stopped;
 
-    /// <summary>
-    /// Nach jedem Einlesen: neue Sperren und einen weggefallenen Dienst melden. Das erste Einlesen eines IPBan-Ordners gilt als
-    /// Ausgangslage (sonst wären nach einem Ordnerwechsel alle Sperren der anderen Datenbank „neu“).
-    /// </summary>
+    /// <summary>Das erste Einlesen eines Ordners ist die Ausgangslage, sonst wären nach einem Wechsel alle Sperren „neu“.</summary>
     private void WatchChanges(string folder)
     {
         var banned = new HashSet<string>(_entries.Where(e => e.IsBanned).Select(e => e.Ip), StringComparer.OrdinalIgnoreCase);
@@ -82,7 +75,6 @@ public sealed partial class MainViewModel
         _lastState = ServiceState;
     }
 
-    // ---------- Autostart und Installation ----------
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AutostartText))]
@@ -113,7 +105,6 @@ public sealed partial class MainViewModel
         ? L.T($"Startet beim Anmelden ohne UAC-Abfrage über die Aufgabenplanung ({Autostart.TaskName}).", $"Starts at sign-in without a UAC prompt through Task Scheduler ({Autostart.TaskName}).")
         : L.T("Läuft dann still im Infobereich mit und meldet auf Wunsch neue Sperren. Geht mit der installierten Fassung (Setup).", "Then runs quietly in the notification area and optionally reports new bans. Works with the installed copy (setup).");
 
-    /// <summary>Wo das Programm liegt: installiert (Setup) oder portabel.</summary>
     public string InstallText => Environment.ProcessPath is not { } exe ? ""
         : AppUpdate.IsInstalled(exe)
             ? L.T($"Installiert in {Path.GetDirectoryName(exe)}. Entfernen über Windows-Einstellungen → Apps.", $"Installed in {Path.GetDirectoryName(exe)}. Uninstall through Windows Settings → Apps.")
@@ -128,10 +119,7 @@ public sealed partial class MainViewModel
             : L.T($"Zuletzt geprüft am {last:dd.MM.yyyy}.", $"Last checked on {last:dd/MM/yyyy}.");
     }
 
-    /// <summary>
-    /// Schalter „Mit Windows starten“. Nur für eine EXE an einem Ort, den allein Administratoren ändern können (Setup nach Programme):
-    /// sonst könnte jedes Programm die Datei tauschen, die beim Anmelden mit Adminrechten startet.
-    /// </summary>
+    /// <summary>Nur für eine EXE, die allein Administratoren ändern können: sie startet beim Anmelden mit Adminrechten.</summary>
     public async Task SetAutostartAsync(bool on)
     {
         await Task.Yield();
@@ -164,7 +152,6 @@ public sealed partial class MainViewModel
         }
     }
 
-    // ---------- Update ----------
 
     public List<Choice> UpdateChoices { get; } =
     [
@@ -189,7 +176,6 @@ public sealed partial class MainViewModel
     [NotifyPropertyChangedFor(nameof(UpdateNewsTitle), nameof(UpdateNews), nameof(HasUpdateNews))]
     private bool _updateReady;
 
-    /// <summary>Für App: ein Update wurde gefunden (Hinweis im Infobereich).</summary>
     public event Action<string>? UpdateFound;
 
     public string VersionLine => L.T($"GUI für IPBan {App.VersionText}", $"GUI for IPBan {App.VersionText}");
@@ -205,10 +191,7 @@ public sealed partial class MainViewModel
         InstallIfAutomatic();
     }
 
-    /// <summary>
-    /// Automatisch: nur einspielen, wenn gerade niemand damit arbeitet (Fenster versteckt oder minimiert, kein Dialog offen),
-    /// sonst beim nächsten stündlichen Durchlauf wieder versuchen.
-    /// </summary>
+    /// <summary>Nur einspielen, wenn niemand damit arbeitet (Fenster versteckt oder minimiert, kein Dialog offen).</summary>
     public void InstallIfAutomatic()
     {
         if (Settings.Updates != UpdateMode.Automatic || !UpdateReady || _release?.SignedFor(Installed) != true || UpdateBusy) return;

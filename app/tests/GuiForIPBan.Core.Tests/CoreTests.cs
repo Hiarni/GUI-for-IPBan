@@ -295,7 +295,7 @@ public sealed class CoreTests : IDisposable
     [Fact]
     public void AuditQueryNeverThrows()
     {
-        // ohne Adminrechte null, sonst true/false; früher las ein falscher Rückgabetyp einen Fehlschlag als Erfolg
+        // ohne Adminrechte null, sonst true/false (Rückgabe ist BOOLEAN, nicht BOOL)
         var result = AuditPolicy.LogonFailureAudited();
         Assert.Contains(result, new bool?[] { null, true, false });
     }

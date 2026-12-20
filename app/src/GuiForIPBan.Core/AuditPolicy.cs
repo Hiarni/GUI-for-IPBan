@@ -3,10 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace GuiForIPBan.Core;
 
-/// <summary>
-/// IPBan erkennt fehlgeschlagene RDP- und Windows-Anmeldungen an Ereignis 4625 im Sicherheitsprotokoll. Das schreibt
-/// Windows nur, wenn die Überwachungsrichtlinie „Anmelden: Fehler“ an ist. Ohne sie sperrt IPBan bei RDP nie.
-/// </summary>
+/// <summary>IPBan erkennt RDP-Fehlversuche an Ereignis 4625; Windows schreibt es nur mit „Anmelden: Fehler“.</summary>
 public static partial class AuditPolicy
 {
     // Unterkategorie „Anmelden“ (Logon), sprachunabhängig über die GUID

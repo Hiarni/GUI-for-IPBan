@@ -3,7 +3,7 @@ using GuiForIPBan.Core;
 
 namespace GuiForIPBan.Core.Tests;
 
-/// <summary>Entscheidet, ob der Autostart mit höchsten Rechten erlaubt ist (übernommen aus Gimbo Wall).</summary>
+/// <summary>Entscheidet, ob der Autostart mit höchsten Rechten erlaubt ist.</summary>
 public class SecureLocationTests
 {
     // Like %ProgramFiles%: administrators, SYSTEM and TrustedInstaller change it, users only read and run.
@@ -24,8 +24,7 @@ public class SecureLocationTests
         Assert.True(IsProtected(ProgramFiles));
     }
 
-    // The SDDL above is hand-written; only the real folder proves the TrustedInstaller SID (Gimbo Wall 1.1.0 had a wrong one
-    // and removed the autostart task of every installed copy).
+    // The SDDL above is hand-written; only the real folder proves the TrustedInstaller SID.
     [Fact]
     public void TheRealProgramFilesFolderIsSafe()
     {

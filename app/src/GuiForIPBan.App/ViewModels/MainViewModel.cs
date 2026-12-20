@@ -51,7 +51,7 @@ public sealed partial class MainViewModel : ObservableObject
         InitApp();
     }
 
-    /// <summary>Hinweisleiste: schließt sich nach 10 s, Fehler nach 20 s (wie Gimbo Bench).</summary>
+    /// <summary>Schließt sich nach 10 s, Fehler nach 20 s.</summary>
     public void Show(string text, InfoBarSeverity severity = InfoBarSeverity.Informational)
     {
         Notice = text;
@@ -172,7 +172,6 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    // ---------- Dienst ----------
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsRunning), nameof(StatusTitle), nameof(StatusText), nameof(StatusTone), nameof(StatusIcon), nameof(CanStart), nameof(CanStop))]

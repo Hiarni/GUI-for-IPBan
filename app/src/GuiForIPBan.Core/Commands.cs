@@ -4,9 +4,8 @@ using System.Net.Sockets;
 namespace GuiForIPBan.Core;
 
 /// <summary>
-/// Sperren und Entsperren über die Schnittstelle, die IPBan selbst anbietet: Textdateien ban*.txt / unban*.txt im
-/// Programmordner, eine IP je Zeile. Der Dienst holt sie im nächsten Durchlauf (CycleTime, Standard 15 s), trägt
-/// Datenbank und Firewall gemeinsam nach und löscht die Datei. So bleiben Datenbank und Firewall immer stimmig.
+/// IPBans eigene Schnittstelle: ban*.txt / unban*.txt im Programmordner, eine IP je Zeile. Der Dienst holt sie im
+/// nächsten Durchlauf (CycleTime, Standard 15 s) und trägt Datenbank und Firewall gemeinsam nach.
 /// </summary>
 public static class Commands
 {
@@ -27,7 +26,6 @@ public static class Commands
         return file;
     }
 
-    /// <summary>Wartet der Dienst noch auf Dateien dieser Oberfläche?</summary>
     public static int Pending(string folder)
     {
         try { return Directory.GetFiles(folder, "*ban_gui_*.txt").Length; }

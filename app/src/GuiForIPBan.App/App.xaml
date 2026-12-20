@@ -14,7 +14,6 @@
                 <ui:ControlsDictionary />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- Seitenbreite wie in allen Gimbo-Programmen: mittige Spalte mit Höchstbreite -->
             <sys:Double x:Key="PageNarrow">1000</sys:Double>
             <sys:Double x:Key="PageMedium">1280</sys:Double>
             <sys:Double x:Key="PageWide">1480</sys:Double>
@@ -66,8 +65,8 @@
                 <Setter Property="CornerRadius" Value="10" />
             </Style>
 
-            <!-- Chip: getönter Grund in der Farbe des Tons (Tag = UiTone), Schrift lesbar darauf (UiTheme) -->
-            <!-- Markierfeld in Listen: ohne den Innenabstand und die Mindestbreite der WPF-UI-CheckBox -->
+            <!-- Tag = UiTone -->
+            <!-- ohne Innenabstand und Mindestbreite der WPF-UI-CheckBox -->
             <Style x:Key="RowCheck" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="MinWidth" Value="0" />
@@ -107,9 +106,8 @@
                 </Style.Triggers>
             </Style>
 
-            <!-- Auswahl als Segmente (Zielformat, Filter) -->
             <Style x:Key="Segment" TargetType="RadioButton">
-                <!-- eigene Vorlage ohne WPF-UI-Stil: Schriftfarbe aus dem Design, sonst erbt eigener Inhalt (Text mit Zähler) Schwarz -->
+                <!-- eigene Vorlage, sonst erbt eigener Inhalt Schwarz statt der Schriftfarbe des Designs -->
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                 <Setter Property="Margin" Value="0,0,6,6" />
                 <Setter Property="Cursor" Value="Hand" />
@@ -134,9 +132,8 @@
                 </Setter>
             </Style>
 
-            <!-- Filter der Bibliothek: runde Wahlknöpfe mit Zähler -->
             <Style x:Key="FilterChip" TargetType="RadioButton">
-                <!-- eigene Vorlage ohne WPF-UI-Stil: Schriftfarbe aus dem Design, sonst erbt eigener Inhalt (Text mit Zähler) Schwarz -->
+                <!-- eigene Vorlage, sonst erbt eigener Inhalt Schwarz statt der Schriftfarbe des Designs -->
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                 <Setter Property="Margin" Value="0,0,6,0" />
                 <Setter Property="Cursor" Value="Hand" />
@@ -164,7 +161,6 @@
                 </Setter>
             </Style>
 
-            <!-- Reiter oben in der Kopfleiste: Text, gewählt mit Akzentstrich unten (Entwurf C) -->
             <Style x:Key="TopTab" TargetType="RadioButton">
                 <Setter Property="GroupName" Value="Nav" />
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
@@ -198,7 +194,6 @@
                     </Setter.Value>
                 </Setter>
             </Style>
-            <!-- Symbol-Reiter (Einstellungen) rechts in der Kopfleiste -->
             <Style x:Key="TopIconTab" TargetType="RadioButton" BasedOn="{StaticResource TopTab}">
                 <Setter Property="Template">
                     <Setter.Value>
@@ -224,15 +219,12 @@
                 </Setter>
             </Style>
 
-            <!-- Kleine Überzeile in Versalien (wie Gimbo Air) -->
             <Style x:Key="Caps" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="11" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
             </Style>
 
-            <!-- Reiter der Einstellungen mit Akzentstrich (wie Gimbo Converter) -->
-            <!-- Menüs (Infobereich und Rechtsklick) im Stil des Programms statt des WPF-Standards (Muster aus Gimbo Bench) -->
             <Style x:Key="MenuBox" TargetType="Border">
                 <Setter Property="Margin" Value="10" />
                 <Setter Property="Padding" Value="5" />
@@ -309,7 +301,7 @@
             </Style>
 
             <Style x:Key="PageTab" TargetType="TabItem">
-                <!-- Inhalt der Reiter erbt die Schrift vom Reiter: dynamisch, sonst bleibt sie nach dem Designwechsel schwarz -->
+                <!-- dynamisch, sonst bleibt die Schrift nach dem Designwechsel schwarz -->
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                 <Setter Property="Template">
                     <Setter.Value>
@@ -357,7 +349,6 @@
                 </Setter>
             </Style>
 
-            <!-- Einstellungen: Gruppenkasten mit Zeilen und Trennlinien, graue Symbole (Vorbild Defragger/Backup) -->
             <Style TargetType="c:SettingGroup">
                 <Setter Property="Focusable" Value="False" />
                 <Setter Property="IsTabStop" Value="False" />
@@ -433,13 +424,12 @@
                 </Setter>
             </Style>
 
-            <!-- Hinweise mit eigener Schrift, sonst erben sie die Symbolschrift eines Knopfs und zeigen Kästchen -->
+            <!-- eigene Schrift, sonst erben Hinweise die Symbolschrift eines Knopfs und zeigen Kästchen -->
             <Style TargetType="ToolTip" BasedOn="{StaticResource {x:Type ToolTip}}">
                 <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
                 <Setter Property="MaxWidth" Value="400" />
             </Style>
 
-            <!-- Kennzahlkarte: kleine Überschrift, große Zahl in Schriftfarbe, Zeile darunter -->
             <Style x:Key="KpiLabel" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="12.5" />
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
@@ -450,20 +440,19 @@
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
             </Style>
-            <!-- IP-Adressen und Logzeilen in fester Breite, damit Spalten bündig stehen -->
+            <!-- feste Breite, damit Spalten bündig stehen -->
             <Style x:Key="Mono" TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="Consolas, Cascadia Mono" />
                 <Setter Property="FontSize" Value="13" />
                 <Setter Property="FontWeight" Value="Normal" />
             </Style>
-            <!-- Kopf einer Karte: Symbol in Akzent, Titel halbfett -->
             <Style x:Key="CardHead" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="14" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
             </Style>
-            <!-- Rot für Schritte, die etwas wegnehmen oder sperren (Gimbo Wall: PopupDangerButton) -->
+            <!-- für Schritte, die etwas wegnehmen oder sperren -->
             <Style x:Key="DangerButton" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
                 <Setter Property="Background" Value="{DynamicResource Ui.DangerButton}" />
                 <Setter Property="MouseOverBackground" Value="{DynamicResource Ui.DangerButtonHover}" />
@@ -471,7 +460,7 @@
                 <Setter Property="Foreground" Value="White" />
                 <Setter Property="PressedForeground" Value="White" />
             </Style>
-            <!-- Symbol in Statusfarbe (Tag = Ok/Warn/Error/Info/Accent), sonst grau -->
+            <!-- Tag = Ok/Warn/Error/Info/Accent, sonst grau -->
             <Style x:Key="ToneIcon" TargetType="ui:SymbolIcon">
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
                 <Style.Triggers>
@@ -492,7 +481,6 @@
                     </Trigger>
                 </Style.Triggers>
             </Style>
-            <!-- Getönter Kreis hinter einem Statussymbol (Tag wie oben) -->
             <Style x:Key="ToneDisc" TargetType="Border">
                 <Setter Property="CornerRadius" Value="999" />
                 <Setter Property="Background" Value="{DynamicResource Ui.Neutral.Fill}" />
@@ -511,7 +499,6 @@
                     </Trigger>
                 </Style.Triggers>
             </Style>
-            <!-- Schmaler Balken für Anteile (Top-Listen) -->
             <Style x:Key="Meter" TargetType="ProgressBar">
                 <Setter Property="Height" Value="6" />
                 <Setter Property="Minimum" Value="0" />

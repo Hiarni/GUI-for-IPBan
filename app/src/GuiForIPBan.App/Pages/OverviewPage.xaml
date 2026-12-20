@@ -19,7 +19,6 @@
             </StackPanel>
         </DataTemplate>
 
-        <!-- Mini-Verlauf: neutrale Balken, nur heute im Akzent -->
         <DataTemplate x:Key="SparkTemplate">
             <Border x:Name="Bar" Height="{Binding Height}" Margin="1.5,0" VerticalAlignment="Bottom" Background="{DynamicResource Ui.Spark}" CornerRadius="2" ToolTip="{Binding Tip}" />
             <DataTemplate.Triggers>
@@ -32,7 +31,6 @@
             <UniformGrid Rows="1" />
         </ItemsPanelTemplate>
 
-        <!-- Überzeile in der Farbe des Dienstzustands -->
         <Style x:Key="StateCaps" TargetType="TextBlock" BasedOn="{StaticResource Caps}">
             <Setter Property="Foreground" Value="{DynamicResource Ui.Error}" />
             <Style.Triggers>
@@ -72,7 +70,6 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Links: Zustand mit Ring, Dienst steuern, Prüfungen -->
                 <Border Padding="26,22" Style="{StaticResource Card}">
                     <StackPanel>
                         <DockPanel>
@@ -148,7 +145,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Rechts: Kennzahlen mit Mini-Verlauf, Live-Ticker -->
                 <Grid Grid.Column="2">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -239,7 +235,6 @@
                 </Grid>
             </Grid>
 
-            <!-- Wer, womit, woher -->
             <UniformGrid Margin="-8,16,-8,0" Columns="3">
                 <Border Margin="8,0" Padding="20,16" Style="{StaticResource Card}">
                     <StackPanel>

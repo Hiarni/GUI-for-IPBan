@@ -2,10 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace GuiForIPBan.Core;
 
-/// <summary>
-/// Der Changelog ist ins Programm eingebaut, damit jede Version offline lesbar bleibt (auf GitHub bleibt nur das neueste Release).
-/// Dazu die Hauptpunkte eines neuen Releases aus seinen Notizen. Wie Gimbo Wall (Services/ChangelogNotes.cs, ReleaseNotes.cs).
-/// </summary>
+/// <summary>Eingebaut, damit jede Version offline lesbar bleibt; auf GitHub bleibt nur das neueste Release.</summary>
 public static partial class Changelog
 {
     public sealed record Entry(string Version, string[] Points, string[] Fixes);

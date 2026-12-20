@@ -9,10 +9,7 @@ using Wpf.Ui.Controls;
 
 namespace GuiForIPBan.App.Views;
 
-/// <summary>
-/// Kleine Hinweis-Karte unten rechts über der Taskleiste. Nimmt keinen Fokus, schließt sich nach 9 s
-/// (nicht, solange die Maus darauf ist), höchstens drei übereinander. Klick auf die Karte öffnet das Programm.
-/// </summary>
+/// <summary>Nimmt keinen Fokus, schließt nach 9 s (nicht, solange die Maus darauf ist), höchstens drei übereinander.</summary>
 public partial class Toast : Window
 {
     private static readonly List<Toast> Open = [];

@@ -6,7 +6,6 @@ using Wpf.Ui.Controls;
 
 namespace GuiForIPBan.App.ViewModels;
 
-/// <summary>Ein Eintrag der Whitelist oder Blacklist mit seiner Art (IP, Netz, URL, Name).</summary>
 public sealed record ListEntry(string Text)
 {
     public string Kind =>
@@ -34,10 +33,7 @@ public sealed partial class MainViewModel
     public string LocalNet => Commands.IsIp(_stats.LocalIp) && !_stats.LocalIp.Contains(':')
         ? string.Join('.', _stats.LocalIp.Split('.')[..3]) + ".0/24" : "";
 
-    /// <summary>
-    /// Eigene Adressen aus dem Log merken und, wenn sie dort nicht mehr stehen (Dienst läuft länger, als Archive bleiben),
-    /// die zuletzt bekannten nehmen: sonst fiele der Schutz vor dem Sperren der eigenen IP still weg.
-    /// </summary>
+    /// <summary>Läuft der Dienst länger, als Archive bleiben, fehlen die eigenen Adressen im Log: dann die gemerkten nehmen.</summary>
     private void RememberOwnIps()
     {
         var changed = false;

@@ -5,12 +5,11 @@ using System.Xml.Linq;
 
 namespace GuiForIPBan.Core;
 
-/// <summary>Eine überwachte Quelle: Ereignisprotokoll (Windows) oder Logdatei.</summary>
 public sealed record WatchRule(string Source, string Id, bool EventLog, string Where, string Platform, int Threshold);
 
 /// <summary>
-/// Liest ipban.config samt ipban.override.config wie der Dienst (Override gewinnt) und schreibt Änderungen nur in die
-/// Override-Datei. ipban.config bleibt unberührt, damit ein IPBan-Update sie ersetzen kann, ohne Einstellungen zu verlieren.
+/// Liest ipban.config samt ipban.override.config wie der Dienst (Override gewinnt) und schreibt nur in die Override-Datei,
+/// damit ein IPBan-Update ipban.config ersetzen kann, ohne Einstellungen zu verlieren.
 /// </summary>
 public sealed class IpbanConfig
 {
@@ -73,7 +72,6 @@ public sealed class IpbanConfig
 
     private static string Text(XElement e, string name) => e.Element(name)?.Value.Trim() ?? "";
 
-    /// <summary>Wert, wie der Dienst ihn sieht.</summary>
     public string Get(string key) => _override.TryGetValue(key, out var v) ? v : _base.GetValueOrDefault(key, "");
 
     public bool IsOverridden(string key) => _override.ContainsKey(key);
@@ -88,10 +86,7 @@ public sealed class IpbanConfig
     public List<string> GetList(string key) =>
         Get(key).Split([',', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
 
-    /// <summary>
-    /// Schreibt die geänderten Schlüssel in ipban.override.config. Gleicht ein Wert dem aus ipban.config, fliegt der
-    /// Eintrag aus der Override-Datei (sie bleibt so kurz wie möglich). Vorher wird eine Sicherung *.bak angelegt.
-    /// </summary>
+    /// <summary>Gleicht ein Wert dem aus ipban.config, fliegt er aus der Override-Datei. Vorher Sicherung *.bak.</summary>
     public void Save(IReadOnlyDictionary<string, string> changes)
     {
         if (changes.Count == 0) return;

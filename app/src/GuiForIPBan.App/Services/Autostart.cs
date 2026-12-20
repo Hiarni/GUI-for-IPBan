@@ -5,9 +5,8 @@ using System.Text;
 namespace GuiForIPBan.App.Services;
 
 /// <summary>
-/// Mit Windows starten. Das Programm braucht Adminrechte, und ein Eintrag unter …\Run würde beim Anmelden an der UAC-Abfrage
-/// hängen bleiben. Darum eine Aufgabe in der Aufgabenplanung mit höchsten Rechten (wie Gimbo Wall), die nur eine EXE an
-/// einem Ort startet, den allein Administratoren ändern können (<see cref="SecureLocation"/>).
+/// Aufgabe mit höchsten Rechten statt …\Run (das hinge beim Anmelden an der UAC-Abfrage); nur für eine EXE an einem
+/// Ort, den allein Administratoren ändern können (<see cref="SecureLocation"/>).
 /// </summary>
 public static class Autostart
 {
@@ -32,7 +31,6 @@ public static class Autostart
 
     public static bool IsOn => TaskCommand() is not null;
 
-    /// <summary>Startet die Aufgabe genau dieses Programm?</summary>
     public static bool IsOnForThisExe =>
         TaskCommand() is { } cmd && Environment.ProcessPath is { } exe && string.Equals(Path.GetFullPath(cmd), Path.GetFullPath(exe), StringComparison.OrdinalIgnoreCase);
 

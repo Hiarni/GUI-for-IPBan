@@ -21,7 +21,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Kopfleiste: Name, Reiter, Einstellungen; der Rest der Leiste bleibt zum Ziehen des Fensters -->
+        <!-- freie Fläche der Leiste zieht das Fenster -->
         <ui:TitleBar Grid.Row="0" Height="52" Padding="16,0,0,0" HorizontalContentAlignment="Left" Background="{DynamicResource Ui.TopBar}" BorderBrush="{DynamicResource Ui.Line}" BorderThickness="0,0,0,1">
             <ui:TitleBar.Header>
                 <StackPanel VerticalAlignment="Center" Orientation="Horizontal">

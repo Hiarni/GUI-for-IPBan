@@ -22,10 +22,9 @@ public partial class App : Application
     private Tray? _tray;
     private readonly System.Windows.Threading.DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromHours(1) };
 
-    /// <summary>Beenden über Menü oder Update: das Schließen-Kreuz versteckt sonst nur ins Infobereich.</summary>
+    /// <summary>Sonst versteckt das Schließen-Kreuz nur in den Infobereich.</summary>
     public static bool ReallyClosing { get; private set; }
 
-    /// <summary>Fenster liegt nur im Infobereich (für den Neustart nach einem Update).</summary>
     private static bool WindowHidden => Current?.MainWindow is not { IsVisible: true };
 
     protected override void OnStartup(StartupEventArgs e)
@@ -48,8 +47,7 @@ public partial class App : Application
         Thread.CurrentThread.CurrentCulture = L.Culture;
         Thread.CurrentThread.CurrentUICulture = L.Culture;
 
-        // Nur eine Oberfläche: ein zweiter Start holt das laufende Fenster nach vorn. Nach einem Update oder dem
-        // Installieren beendet sich die alte gerade: kurz warten.
+        // Ein zweiter Start holt das laufende Fenster nach vorn; nach Update oder Setup beendet sich die alte gerade: kurz warten.
         _single = new SingleInstance(args.Contains("--nach-update") ? TimeSpan.FromSeconds(15) : default);
         if (!_single.IsFirst)
         {
@@ -137,10 +135,7 @@ public partial class App : Application
         _updateTimer.Start();
     }
 
-    /// <summary>
-    /// Nur zum Prüfen und für Screenshots: „--vorschau &lt;ordner&gt;“ speichert das Menü des Infobereichs und je eine
-    /// Hinweis-Karte als PNG und beendet sich. Ändert nichts und fragt kein Update ab.
-    /// </summary>
+    /// <summary>„--vorschau &lt;ordner&gt;“: Menü und Hinweis-Karten als PNG für Screenshots; ändert nichts.</summary>
     private async Task PreviewAsync(string dir)
     {
         try
@@ -235,10 +230,7 @@ public partial class App : Application
         Current?.Shutdown();
     }
 
-    /// <summary>
-    /// Beenden aus dem <c>Closing</c> des Hauptfensters: dort darf nicht noch einmal <c>Close()</c> kommen (WPF wirft, und der Prozess
-    /// liefe ohne Fenster und Symbol weiter). <c>Shutdown</c> läuft danach von selbst zu Ende.
-    /// </summary>
+    /// <summary>Aus <c>Closing</c>: kein zweites <c>Close()</c>, sonst wirft WPF und der Prozess läuft ohne Fenster weiter.</summary>
     public static void QuitWhileClosing()
     {
         ReallyClosing = true;

@@ -15,16 +15,14 @@ public enum LogKind
 }
 
 /// <summary>
-/// Eine Zeile aus logfile.txt („2026-12-18 09:53:04.3515|WARN|IPBan|Text“), mit erkanntem Ereignis.
-/// <paramref name="Count"/>: bei Fehlversuchen der wievielte Versuch dieser Adresse; <paramref name="Forgotten"/>: Entsperren
-/// heißt hier „Fehlversuche vergessen“ (die Adresse war nie gesperrt).
+/// Zeile aus logfile.txt („2026-12-18 09:53:04.3515|WARN|IPBan|Text“). <paramref name="Count"/>: der wievielte Fehlversuch;
+/// <paramref name="Forgotten"/>: Fehlversuche vergessen, die Adresse war nie gesperrt.
 /// </summary>
 public sealed record LogLine(DateTime Time, string Level, string Text, LogKind Kind, string Ip, string User, string Source, int Count = 0, bool Forgotten = false)
 {
     public bool IsWarnOrWorse => Level is "WARN" or "ERROR" or "FATAL";
 }
 
-/// <summary>Was das Log über die letzten Tage verrät: Sperren, Fehlversuche, Quellen, Benutzernamen.</summary>
 public sealed class LogStats
 {
     public List<LogLine> Events { get; } = [];
@@ -140,11 +138,7 @@ public static partial class LogParser
         return sum;
     }
 
-    /// <summary>
-    /// Ereignisse seit <paramref name="since"/>. Startzeit und eigene Adressen schreibt IPBan nur beim Start ins Log: dafür auch
-    /// ältere Archive lesen, vom neuesten rückwärts, bis alles gefunden ist (sonst fehlten sie, wenn der Dienst länger läuft
-    /// als der Zeitraum).
-    /// </summary>
+    /// <summary>Startzeit und eigene Adressen stehen nur beim Start im Log: dafür auch ältere Archive lesen, neueste zuerst.</summary>
     public static LogStats Stats(string folder, DateTime since)
     {
         var stats = new LogStats();

@@ -4,7 +4,6 @@ using GuiForIPBan.Core;
 
 namespace GuiForIPBan.App;
 
-/// <summary>Rückfrage vor Schritten, die Dateien ändern („Wirklich …?“), im Stil von WPF-UI.</summary>
 public static class Ask
 {
     public static async Task<bool> YesAsync(string title, string text, string yes)
@@ -20,7 +19,7 @@ public static class Ask
         return await box.ShowDialogAsync() == Wpf.Ui.Controls.MessageBoxResult.Primary;
     }
 
-    /// <summary>Einen Text erfragen (z. B. den Namen einer Vorlage). null bei Abbrechen oder leerem Text.</summary>
+    /// <summary>null bei Abbrechen oder leerem Text.</summary>
     public static async Task<string?> TextAsync(string title, string label, string initial, string ok)
     {
         var input = new Wpf.Ui.Controls.TextBox { Text = initial, MinWidth = 380, Margin = new Thickness(0, 8, 0, 0) };
@@ -40,7 +39,6 @@ public static class Ask
             CloseButtonText = L.T("Abbrechen", "Cancel"),
             Owner = Application.Current.MainWindow is { IsVisible: true } w ? w : null,
         };
-        // Enter bestätigt wie der Knopf
         input.KeyDown += (_, e) =>
         {
             if (e.Key != System.Windows.Input.Key.Enter) return;
@@ -51,7 +49,6 @@ public static class Ask
         return text.Length > 0 ? text : null;
     }
 
-    /// <summary>Eigener Inhalt (Eingaben, Auswahl, Vorschau) mit Bestätigen und Abbrechen.</summary>
     public static async Task<bool> FormAsync(string title, UIElement content, string ok, double width = 560)
     {
         var box = new Wpf.Ui.Controls.MessageBox

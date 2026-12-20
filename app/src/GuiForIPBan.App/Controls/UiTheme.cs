@@ -3,7 +3,6 @@ using System.Windows.Media;
 
 namespace GuiForIPBan.App.Controls;
 
-/// <summary>Farbton eines Bausteins: Akzent der App, Status (ok, Info, Warnung, Fehler), neutral oder eine Zusatzfarbe.</summary>
 public enum UiTone
 {
     Accent,
@@ -17,12 +16,8 @@ public enum UiTone
 }
 
 /// <summary>
-/// Farben der Ui-Bausteine als Anwendungs-Ressourcen, passend zum hellen oder dunklen Design und zur Akzentfarbe.
-/// Schlüssel je Ton: „Ui.{Ton}“ (Text und Symbol), „Ui.{Ton}.Fill“ (getönter Grund), „Ui.{Ton}.Stroke“ (Rahmen).
-/// Text in „Ui.{Ton}“ erreicht auf Karte, Seitengrund und auf „Ui.{Ton}.Fill“ mindestens 4,5:1 (siehe <see cref="ThemeBrushes"/>).
-/// Dazu „Ui.Overlay“ (Fläche über dem Inhalt, z. B. beim Hineinziehen) und „Ui.OverlayText“.
-/// In XAML über {DynamicResource Ui.Ok} usw., im Code über SetResourceReference; beim Designwechsel stellt
-/// <see cref="Apply"/> die Pinsel neu ein, alles mit DynamicResource zieht nach.
+/// Ressourcen je Ton: „Ui.{Ton}“ (Text, Symbol), „Ui.{Ton}.Fill“ (getönter Grund), „Ui.{Ton}.Stroke“ (Rahmen).
+/// Nur über DynamicResource bzw. SetResourceReference, sonst zieht der Designwechsel nicht nach.
 /// </summary>
 public static class UiTheme
 {
@@ -35,7 +30,6 @@ public static class UiTheme
     /// <summary>Legt die Pinsel an (einmal) und hält sie beim Wechsel von Design oder Akzentfarbe aktuell.</summary>
     public static void Ensure() => ThemeBrushes.Ensure();
 
-    /// <summary>Textfarbe des Tons im aktuellen Design.</summary>
     public static Color ToneColor(UiTone tone) => tone switch
     {
         UiTone.Accent => ThemeBrushes.AccentText.Color,

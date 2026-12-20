@@ -8,10 +8,9 @@ namespace GuiForIPBan.App.ViewModels;
 
 public sealed record TopRow(string Name, int Count, double Share);
 
-/// <summary>Ein Balken im Mini-Verlauf einer Kennzahl (Höhe in Pixeln, heute im Akzent).</summary>
+/// <summary>Höhe in Pixeln.</summary>
 public sealed record SparkBar(double Height, bool IsToday, string Tip);
 
-/// <summary>Eine Zeile im Live-Ticker: was zuletzt passiert ist.</summary>
 public sealed record FeedRow(DateTime Time, string Ip, string Text, string Chip, string Tone, string Source)
 {
     public string TimeText => Time.Date == DateTime.Today ? Time.ToString("t", L.Culture)
@@ -21,7 +20,6 @@ public sealed record FeedRow(DateTime Time, string Ip, string Text, string Chip,
     public string TimeTip => Time.ToString("g", L.Culture);
 }
 
-/// <summary>Eine Prüfung auf der Übersicht: was stimmt, was fehlt, und ein Knopf, der es behebt.</summary>
 public sealed record CheckRow(string Title, string Text, string Tone, SymbolRegular Icon, string Action = "", IAsyncRelayCommand? Command = null)
 {
     public bool HasAction => Command is not null;
@@ -53,7 +51,6 @@ public sealed partial class MainViewModel
     [ObservableProperty] private int _ringWatched;
     [ObservableProperty] private int _ringForgotten;
 
-    /// <summary>Überzeile über dem Ring, in Versalien.</summary>
     public string HeroCaps => ServiceState switch
     {
         ServiceState.Running => L.T("SCHUTZ AKTIV", "PROTECTION ON"),
@@ -63,7 +60,6 @@ public sealed partial class MainViewModel
         _ => L.T("NICHT BEREIT", "NOT READY"),
     };
 
-    /// <summary>Kurze Zeile unter dem Status: Version, Startart, seit wann.</summary>
     public string HeroLine => string.Join(" · ", new[] { IpbanVersion.Length > 0 ? "IPBan " + IpbanVersion : "", StartupText, SinceText }.Where(x => x.Length > 0));
 
     partial void OnIpbanVersionChanged(string value) => OnPropertyChanged(nameof(HeroLine));
@@ -116,7 +112,7 @@ public sealed partial class MainViewModel
             .Select(d => (d, f: failDays.GetValueOrDefault(d), b: banDays.GetValueOrDefault(d))).ToList();
         HasHistory = failures.Count + bans.Count > 0;
 
-        // Mini-Verläufe je Kennzahl, jeder mit eigenem Maßstab
+        // jeder Mini-Verlauf mit eigenem Maßstab
         List<SparkBar> Spark(Func<(DateTime d, int f, int b), int> pick, string de, string en)
         {
             var top = Math.Max(1, perDay.Max(pick));

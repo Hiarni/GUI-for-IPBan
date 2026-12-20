@@ -19,10 +19,7 @@ public partial class SettingsPage : Page
         if (i > 0 && i + 1 < args.Length && int.TryParse(args[i + 1], out var tab) && tab >= 0 && tab < Tabs.Items.Count) Tabs.SelectedIndex = tab;
     }
 
-    /// <summary>
-    /// Eingebauter Changelog wie Gimbo Wall 2.1.10: die installierte Version zugeklappt, darunter zugeklappt „Frühere Versionen · N“
-    /// mit den 5 neuesten früheren und einem Link für den Rest.
-    /// </summary>
+    /// <summary>Installierte Version, darunter „Frühere Versionen · N“ mit den 5 neuesten und einem Link für den Rest.</summary>
     private void BuildChangelog()
     {
         var entries = Changelog.Load(L.German);
@@ -39,7 +36,6 @@ public partial class SettingsPage : Page
             return t;
         }
 
-        // Kopfzeile mit Pfeil, die target auf- und zuklappt
         Button Toggle(UIElement target, string text, string teaser, double size)
         {
             var arrow = new System.Windows.Shapes.Path

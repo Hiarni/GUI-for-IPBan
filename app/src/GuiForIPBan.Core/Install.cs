@@ -22,7 +22,6 @@ public enum StartMode
     Disabled,
 }
 
-/// <summary>Wo IPBan liegt, welche Version es ist und wie der Dienst steht.</summary>
 public sealed class Install
 {
     public const string ServiceName = "IPBAN";
@@ -73,10 +72,7 @@ public sealed class Install
         }
     }
 
-    /// <summary>
-    /// Seit wann der Dienst läuft: Startzeit seines Prozesses. Das Log nennt sie nur beim Start, und NLog löscht alte Archive.
-    /// null, wenn er nicht läuft oder sich das nicht lesen lässt.
-    /// </summary>
+    /// <summary>Das Log nennt die Startzeit nur beim Start, und NLog löscht alte Archive. null, wenn nicht lesbar.</summary>
     public DateTime? ProcessStarted()
     {
         try

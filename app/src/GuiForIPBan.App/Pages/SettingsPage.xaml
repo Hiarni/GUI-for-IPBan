@@ -12,7 +12,6 @@
         <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
             <Setter Property="Width" Value="240" />
         </Style>
-        <!-- Kopfzeilen des Changelogs zum Auf- und Zuklappen (wie Gimbo Wall und Covery) -->
         <Style x:Key="ChangelogHeaderButton" TargetType="Button">
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -114,7 +113,6 @@
                                 <ComboBox DisplayMemberPath="Label" SelectedValuePath="Value" ItemsSource="{Binding UpdateChoices}" SelectedValue="{Binding UpdateValue}" />
                             </c:SettingCard>
                         </c:SettingGroup>
-                        <!-- Neuerungen des gefundenen Updates in einer Akzent-Karte (wie Gimbo Wall) -->
                         <Border Margin="0,8,0,0" Padding="16,12" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource AccentFillColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Visibility="{Binding HasUpdateNews, Converter={StaticResource Vis}}">
                             <StackPanel>
                                 <TextBlock FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Text="{Binding UpdateNewsTitle}" TextWrapping="Wrap" />

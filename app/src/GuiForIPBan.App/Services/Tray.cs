@@ -13,10 +13,7 @@ using MenuItem = System.Windows.Controls.MenuItem;
 
 namespace GuiForIPBan.App.Services;
 
-/// <summary>
-/// Symbol im Infobereich (wie Gimbo Bench): Klick öffnet das Fenster, Rechtsklick ein Menü im Stil des Programms.
-/// Ein farbiger Punkt am Symbol zeigt, wenn IPBan nicht schützt (gelb angehalten, rot fehlt).
-/// </summary>
+/// <summary>Ein farbiger Punkt am Symbol zeigt, wenn IPBan nicht schützt: gelb angehalten, rot fehlt.</summary>
 public sealed class Tray : IDisposable
 {
     private readonly Forms.NotifyIcon _icon;
@@ -54,7 +51,6 @@ public sealed class Tray : IDisposable
         set => _icon.Visible = value;
     }
 
-    /// <summary>Hinweistext beim Überfahren und Punkt am Symbol nach dem Zustand des Dienstes.</summary>
     public void Update()
     {
         var text = $"{Title} · {_vm.StatusTitle}";
@@ -74,7 +70,6 @@ public sealed class Tray : IDisposable
         }
     }
 
-    /// <summary>Symbol mit einem Punkt unten rechts.</summary>
     private static Drawing.Icon Mark(Drawing.Icon icon, Drawing.Color color)
     {
         using var bmp = icon.ToBitmap();
@@ -99,7 +94,6 @@ public sealed class Tray : IDisposable
         }
     }
 
-    // ---------------- Menü ----------------
 
     private void ShowMenu()
     {

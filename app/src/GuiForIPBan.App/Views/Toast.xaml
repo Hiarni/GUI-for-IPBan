@@ -17,8 +17,7 @@
     UseLayoutRounding="True"
     WindowStartupLocation="Manual"
     WindowStyle="None">
-    <!-- Hinweis-Karte im Stil des Programms (statt der Windows-Sprechblase), nach den Meldungen von Gimbo Wall:
-         getönter Kopf mit Symbol-Kachel, Text darunter, Knopf rechts. Rand für den Schatten. -->
+    <!-- Rand für den Schatten -->
     <Grid x:Name="Root" Margin="16">
         <Border Background="{DynamicResource Ui.WindowGround}" CornerRadius="10" IsHitTestVisible="False">
             <Border.Effect>
