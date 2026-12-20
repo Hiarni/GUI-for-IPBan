@@ -182,6 +182,9 @@ public sealed partial class MainViewModel
 
     private AppRelease? _release;
 
+    /// <summary>Mit dem Setup installiert (aktualisiert sich über das Setup), sonst portabel (tauscht die EXE).</summary>
+    private static bool Installed => Environment.ProcessPath is { } p && AppUpdate.IsInstalled(p);
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(UpdateNewsTitle), nameof(UpdateNews), nameof(HasUpdateNews))]
     private bool _updateReady;
@@ -208,7 +211,7 @@ public sealed partial class MainViewModel
     /// </summary>
     public void InstallIfAutomatic()
     {
-        if (Settings.Updates != UpdateMode.Automatic || !UpdateReady || _release?.Signed != true || UpdateBusy) return;
+        if (Settings.Updates != UpdateMode.Automatic || !UpdateReady || _release?.SignedFor(Installed) != true || UpdateBusy) return;
         var app = System.Windows.Application.Current;
         var main = app.MainWindow;
         var idle = main is null || !main.IsVisible || main.WindowState == System.Windows.WindowState.Minimized;
@@ -240,7 +243,7 @@ public sealed partial class MainViewModel
                 UpdateBadge = L.T("Aktuell", "Up to date");
                 UpdateTone = "Ok";
             }
-            else if (!_release.Signed)
+            else if (!_release.SignedFor(Installed))
             {
                 UpdateText = L.T($"Version {_release.VersionText} ist da, hat aber keine gültige Signatur und wird nicht installiert.", $"Version {_release.VersionText} is out but has no valid signature and is not installed.");
                 UpdateBadge = L.T("Signatur ungültig", "Invalid signature");
@@ -289,7 +292,18 @@ public sealed partial class MainViewModel
         {
             UpdateText = L.T("Lädt …", "Downloading …");
             using var http = AppUpdate.CreateClient();
-            var fresh = await AppUpdate.PrepareAsync(http, _release, exe, new Progress<double>(p => UpdateText = L.T($"Lädt … {p:P0}", $"Downloading … {p:P0}")));
+            var progress = new Progress<double>(p => UpdateText = L.T($"Lädt … {p:P0}", $"Downloading … {p:P0}"));
+            if (Installed)
+            {
+                // installierte Fassung: das signierte Setup still einspielen, es schließt dieses Programm und startet die neue Fassung
+                var setup = await AppUpdate.PrepareSetupAsync(http, _release, exe, progress);
+                UpdateText = L.T("Installiert …", "Installing …");
+                if (AppUpdate.RunSetup(setup, App.StartsHidden) is null)
+                    throw new InvalidOperationException(L.T("Das Setup ließ sich nicht starten.", "The setup could not be started."));
+                App.Quit();
+                return;
+            }
+            var fresh = await AppUpdate.PrepareAsync(http, _release, exe, progress);
             AppUpdate.Swap(fresh);
             try
             {
@@ -306,7 +320,7 @@ public sealed partial class MainViewModel
                 Show(L.T("Update installiert, aber der Neustart klappte nicht: ", "Update installed, but restarting failed: ") + ex.Message, InfoBarSeverity.Warning);
             }
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException or IOException or UnauthorizedAccessException or InvalidDataException)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException or IOException or UnauthorizedAccessException or InvalidDataException or System.ComponentModel.Win32Exception)
         {
             UpdateText = ex.Message;
             UpdateBadge = L.T("Update gescheitert", "Update failed");

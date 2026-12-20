@@ -7,11 +7,17 @@ using System.Text.RegularExpressions;
 
 namespace GuiForIPBan.Core;
 
-/// <param name="Signed">Die Prüfsumme ist mit dem Gimbo-Schlüssel signiert; nur dann wird installiert.</param>
+/// <param name="ZipUrl">Portable Fassung (nur die EXE): für Kopien außerhalb des Setups.</param>
+/// <param name="Signed">Die Prüfsumme der ZIP ist mit dem Gimbo-Schlüssel signiert; nur dann wird installiert.</param>
 /// <param name="News">Hauptpunkte aus den Release-Notizen in der eingestellten Sprache.</param>
-public sealed record AppRelease(Version Version, Uri ZipUrl, string? Sha256 = null, bool Signed = false, string[]? News = null)
+/// <param name="SetupUrl">Setup: für die installierte Fassung (bringt die DLLs neben der EXE mit).</param>
+public sealed record AppRelease(Version Version, Uri? ZipUrl, string? Sha256 = null, bool Signed = false, string[]? News = null,
+    Uri? SetupUrl = null, string? SetupSha256 = null, bool SetupSigned = false)
 {
     public string VersionText => Version.ToString(3);
+
+    /// <summary>Gibt es für diese Art Installation ein gültig signiertes Paket?</summary>
+    public bool SignedFor(bool installed) => installed ? SetupSigned && SetupUrl is not null : Signed && ZipUrl is not null;
 }
 
 /// <summary>Update aus den GitHub-Releases: ZIP laden, Prüfsumme und Version prüfen, EXE tauschen (aus Gimbo Converter, gekürzt).</summary>
@@ -64,19 +70,102 @@ public static partial class AppUpdate
         var notes = root.TryGetProperty("body", out var b) ? b.GetString() : null;
         var version = ParseVersion(tag);
         if (version is null || !root.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array) return null;
+        (Uri Url, string? Sha, bool Signed)? zip = null, setup = null;
         foreach (var a in assets.EnumerateArray())
         {
             var name = a.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
-            if (!name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
+            var isZip = name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+            var isSetup = name.StartsWith(SetupPrefix, StringComparison.OrdinalIgnoreCase) && name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+            if (!isZip && !isSetup || isZip && zip is not null || isSetup && setup is not null) continue;
             var url = a.TryGetProperty("browser_download_url", out var u) ? u.GetString() : null;
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps) continue;
             var digest = a.TryGetProperty("digest", out var g) ? g.GetString() : null;
             var sha = digest is not null && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) ? digest[7..].ToLowerInvariant() : null;
             // die Signatur zählt nur für ein Paket genau dieser Version (ein altes, signiertes Paket gilt nicht als neues)
             bool signed = sha is not null && name.Contains("-" + tag, StringComparison.OrdinalIgnoreCase) && IsSigned(notes, name, sha, publicKey);
-            return new AppRelease(version, uri, sha, signed, Changelog.News(notes, L.German));
+            if (isZip) zip = (uri, sha, signed);
+            else setup = (uri, sha, signed);
         }
-        return null;
+        if (zip is null && setup is null) return null;
+        return new AppRelease(version, zip?.Url, zip?.Sha, zip?.Signed ?? false, Changelog.News(notes, L.German),
+            setup?.Url, setup?.Sha, setup?.Signed ?? false);
+    }
+
+    /// <summary>Name des Setups in den Releases: „GUI-for-IPBan-Setup-vX.Y.Z.exe“ (build.yml).</summary>
+    public const string SetupPrefix = "GUI-for-IPBan-Setup-";
+
+    /// <summary>
+    /// Installierte Fassung: Inno Setup legt seinen Deinstaller neben die EXE. Nur sie aktualisiert sich über das Setup
+    /// (wie Gimbo Wall), eine portable Kopie tauscht ihre EXE.
+    /// </summary>
+    public static bool IsInstalled(string exePath) =>
+        Path.GetDirectoryName(exePath) is { Length: > 0 } dir && File.Exists(Path.Combine(dir, "unins000.exe"));
+
+    /// <summary>
+    /// Lädt das Setup in den Programmordner (dort dürfen nur Administratoren schreiben), prüft Signatur, Prüfsumme und Version.
+    /// Gibt den Pfad zurück; <see cref="RunSetup"/> spielt es dann still ein.
+    /// </summary>
+    public static async Task<string> PrepareSetupAsync(HttpClient http, AppRelease release, string exePath, IProgress<double>? progress = null, CancellationToken ct = default)
+    {
+        if (!release.SetupSigned || release.SetupUrl is null)
+            throw new InvalidOperationException(L.T("Das Setup dieses Updates hat keine gültige Release-Signatur und wird darum nicht installiert. Es wurde nichts geändert.",
+                                                    "The setup of this update has no valid release signature and is therefore not installed. Nothing was changed."));
+        var dir = Path.GetDirectoryName(exePath)!;
+        var file = Path.Combine(dir, $".update-{Guid.NewGuid().ToString("N")[..6]}.exe");
+        try
+        {
+            await DownloadAsync(http, release.SetupUrl, file, release.SetupSha256, progress, ct).ConfigureAwait(false);
+            var v = ExeVersion(file);
+            if (v is null || v < Norm(release.Version))
+                throw new InvalidOperationException(L.T($"Das Setup hat nicht die erwartete Version {release.VersionText}. Es wurde nichts geändert.",
+                                                        $"The setup does not have the expected version {release.VersionText}. Nothing was changed."));
+            progress?.Report(1);
+            return file;
+        }
+        catch
+        {
+            try { DeleteFile(file); } catch { }
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Startet das geprüfte Setup still. Es schließt dieses Programm (Restart Manager), ersetzt die Dateien und startet die neue
+    /// Fassung mit „--nach-update“ (siehe [Run] in GuiForIPBan.iss); <paramref name="minimized"/> reicht „--minimized“ weiter.
+    /// </summary>
+    public static Process? RunSetup(string setup, bool minimized) =>
+        Process.Start(new ProcessStartInfo(setup, "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-" + (minimized ? " /AppArgs=--minimized" : ""))
+        {
+            UseShellExecute = false,
+            WorkingDirectory = Path.GetDirectoryName(setup)!,
+        });
+
+    /// <summary>Lädt <paramref name="url"/> nach <paramref name="file"/> und prüft die SHA-256 von GitHub; ohne Prüfsumme kein Update.</summary>
+    private static async Task DownloadAsync(HttpClient http, Uri url, string file, string? expected, IProgress<double>? progress, CancellationToken ct)
+    {
+        using (var resp = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false))
+        {
+            resp.EnsureSuccessStatusCode();
+            var total = resp.Content.Headers.ContentLength ?? -1;
+            await using var src = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+            await using var dst = File.Create(file);
+            var buf = new byte[81920];
+            long got = 0;
+            int n;
+            while ((n = await src.ReadAsync(buf, ct).ConfigureAwait(false)) > 0)
+            {
+                await dst.WriteAsync(buf.AsMemory(0, n), ct).ConfigureAwait(false);
+                got += n;
+                if (total > 0) progress?.Report(0.9 * got / total);
+            }
+        }
+        if (expected is not { Length: 64 })
+            throw new InvalidOperationException(L.T("GitHub liefert für dieses Update keine Prüfsumme. Es wurde nichts geändert.", "GitHub gives no checksum for this update. Nothing was changed."));
+        string actual;
+        await using (var fs = File.OpenRead(file)) actual = Convert.ToHexString(await SHA256.HashDataAsync(fs, ct).ConfigureAwait(false)).ToLowerInvariant();
+        if (actual != expected)
+            throw new InvalidOperationException(L.T("Das heruntergeladene Update ist beschädigt (Prüfsumme stimmt nicht). Es wurde nichts geändert.",
+                                                    "The downloaded update is damaged (checksum mismatch). Nothing was changed."));
     }
 
     /// <summary>
@@ -130,32 +219,8 @@ public static partial class AppUpdate
         var download = Path.Combine(dir, $".update-{Guid.NewGuid().ToString("N")[..6]}.zip");
         try
         {
-            using (var resp = await http.GetAsync(release.ZipUrl, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false))
-            {
-                resp.EnsureSuccessStatusCode();
-                var total = resp.Content.Headers.ContentLength ?? -1;
-                await using var src = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-                await using var dst = File.Create(download);
-                var buf = new byte[81920];
-                long got = 0;
-                int n;
-                while ((n = await src.ReadAsync(buf, ct).ConfigureAwait(false)) > 0)
-                {
-                    await dst.WriteAsync(buf.AsMemory(0, n), ct).ConfigureAwait(false);
-                    got += n;
-                    if (total > 0) progress?.Report(0.9 * got / total);
-                }
-            }
-            // ohne Prüfsumme von GitHub kein Update: lieber gar nicht als eine unbekannte Datei
-            if (release.Sha256 is not { Length: 64 } expected)
-                throw new InvalidOperationException(L.T("GitHub liefert für dieses Update keine Prüfsumme. Es wurde nichts geändert.", "GitHub gives no checksum for this update. Nothing was changed."));
-            {
-                string actual;
-                await using (var fs = File.OpenRead(download)) actual = Convert.ToHexString(await SHA256.HashDataAsync(fs, ct).ConfigureAwait(false)).ToLowerInvariant();
-                if (actual != expected)
-                    throw new InvalidOperationException(L.T("Das heruntergeladene Update ist beschädigt (Prüfsumme stimmt nicht). Es wurde nichts geändert.",
-                                                            "The downloaded update is damaged (checksum mismatch). Nothing was changed."));
-            }
+            if (release.ZipUrl is null) throw new InvalidOperationException(L.T("Für dieses Update gibt es keine portable Fassung.", "This update has no portable version."));
+            await DownloadAsync(http, release.ZipUrl, download, release.Sha256, progress, ct).ConfigureAwait(false);
             DeleteFile(newExe);
             using (var zip = ZipFile.OpenRead(download))
             {
@@ -163,7 +228,8 @@ public static partial class AppUpdate
                             ?? throw new InvalidOperationException(L.T("Im Update fehlt das Programm.", "The update does not contain the program."));
                 fresh.Add(newExe);
                 entry.ExtractToFile(newExe);
-                // die nativen DLLs liegen neben der EXE (nicht im Temp-Ordner entpackt, siehe build.yml) und gehören zur selben Fassung
+                // Liegen DLLs in der ZIP (so war es bei 1.1.0), gehören sie zur selben Fassung und werden mit getauscht.
+                // Seit 1.1.1 ist die portable Fassung eine einzelne EXE; die installierte aktualisiert sich über das Setup.
                 foreach (var dll in zip.Entries.Where(e => e.FullName == e.Name && IsProgramDll(e.Name)))
                 {
                     var target = Path.Combine(dir, dll.Name + ".new");

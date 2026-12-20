@@ -14,8 +14,8 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <AssemblyName>GuiForIPBan</AssemblyName>
     <RootNamespace>GuiForIPBan.App</RootNamespace>
-    <Version>1.1.0</Version>
-    <InformationalVersion>1.1.0</InformationalVersion>
+    <Version>1.1.1</Version>
+    <InformationalVersion>1.1.1</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>GUI for IPBan</Product>
     <AssemblyTitle>GUI for IPBan</AssemblyTitle>

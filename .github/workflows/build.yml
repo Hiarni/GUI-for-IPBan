@@ -65,17 +65,24 @@ jobs:
         timeout-minutes: 20
         run: >
           dotnet publish app/src/GuiForIPBan.App -c Release -r win-x64 --self-contained true
-          -p:PublishSingleFile=true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+
+      # Fürs Setup ohne Selbst-Entpacken: die nativen DLLs (WPF, SQLite) liegen dann neben der EXE im Programme-Ordner,
+      # den nur Administratoren ändern können, statt im Temp-Ordner. Wichtig für den Autostart mit höchsten Rechten.
+      - name: Programm fuers Setup bauen (EXE mit DLLs daneben)
+        timeout-minutes: 20
+        run: >
+          dotnet publish app/src/GuiForIPBan.App -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish-setup
 
       - name: ZIP packen (portable Fassung)
         shell: pwsh
         run: |
           Copy-Item 'LICENSE' 'publish\LICENSE.txt'
-          # Die nativen DLLs (WPF, SQLite) liegen neben der EXE statt im Temp-Ordner entpackt: so lädt auch der Autostart
-          # mit Adminrechten nur Dateien aus dem Programmordner, die allein Administratoren ändern können.
-          $files = @('publish\GuiForIPBan.exe', 'publish\LICENSE.txt') + (Get-ChildItem 'publish\*.dll' | ForEach-Object FullName)
-          Compress-Archive -Path $files -DestinationPath 'GUI-for-IPBan.zip' -CompressionLevel Optimal
+          # Portabel: eine einzelne EXE (die nativen DLLs entpackt .NET beim Start selbst). Ohne Autostart, darum unbedenklich.
+          Compress-Archive -Path 'publish\GuiForIPBan.exe', 'publish\LICENSE.txt' -DestinationPath 'GUI-for-IPBan.zip' -CompressionLevel Optimal
           Get-Item 'publish\GuiForIPBan.exe', 'GUI-for-IPBan.zip' | Format-Table Name, Length
 
       - name: Setup bauen (Inno Setup, Installation nach Programme)
@@ -89,7 +96,8 @@ jobs:
           if (-not $iscc) { throw 'Inno Setup (ISCC.exe) nicht gefunden' }
           [xml]$proj = Get-Content 'app/src/GuiForIPBan.App/GuiForIPBan.App.csproj' -Raw -Encoding utf8
           $ver = @($proj.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ }) | Select-Object -First 1
-          & $iscc "/DAppVersion=$ver" "/DSourceDir=..\publish" 'installer\GuiForIPBan.iss'
+          Copy-Item 'LICENSE' 'publish-setup\LICENSE.txt'
+          & $iscc "/DAppVersion=$ver" "/DSourceDir=..\publish-setup" 'installer\GuiForIPBan.iss'
           if ($LASTEXITCODE -ne 0) { throw "ISCC scheiterte (Exit-Code $LASTEXITCODE)" }
           Get-Item 'setup-out\GUI-for-IPBan-Setup.exe' | Format-Table Name, Length
 

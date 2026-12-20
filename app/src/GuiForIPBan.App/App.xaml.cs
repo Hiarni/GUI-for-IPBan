@@ -63,6 +63,9 @@ public partial class App : Application
         {
             AppUpdate.CleanupOld(exe);
             InstallInfo.RefreshVersion(exe, VersionText);
+            // nach einem Update über das Setup läuft dessen Datei beim Start noch kurz: später noch einmal aufräumen
+            if (args.Contains("--nach-update"))
+                _ = Task.Delay(TimeSpan.FromMinutes(1)).ContinueWith(_ => AppUpdate.CleanupOld(exe), TaskScheduler.Default);
         }
 
         Vm = new MainViewModel(store, settings);
@@ -249,11 +252,13 @@ public partial class App : Application
         Current?.Shutdown();
     }
 
+    /// <summary>Nach einem Update wieder so starten, wie das Fenster gerade ist: versteckt oder minimiert → „--minimized“.</summary>
+    public static bool StartsHidden => WindowHidden || Current?.MainWindow is { IsVisible: false } or { WindowState: WindowState.Minimized };
+
     /// <summary>Neu starten aus <paramref name="exe"/> (nach einem Update); die neue Fassung wartet auf das Ende dieser.</summary>
     public static void RestartFrom(string exe)
     {
-        var minimized = WindowHidden || Current?.MainWindow is { IsVisible: false } or { WindowState: WindowState.Minimized };
-        var args = "--nach-update" + (minimized ? " --minimized" : "");
+        var args = "--nach-update" + (StartsHidden ? " --minimized" : "");
         Vm.SaveSettings();
         Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe)! });
         Quit();

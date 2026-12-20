@@ -12,6 +12,11 @@
 
 </div>
 
+## 1.1.1
+
+- The portable version is a single EXE again, with no other files in the ZIP
+- The installed version updates through the signed setup: silently in the background, then the new version starts by itself
+
 ## 1.1.0
 
 - App update in the settings: checks GitHub, shows what is new and installs only packages with a valid signature; the changelog is built in and can be expanded

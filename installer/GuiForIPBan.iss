@@ -1,19 +1,19 @@
 ; GUI for IPBan - Setup (Inno Setup 6), nach dem Setup von Gimbo Covery
 ; Gebaut im GitHub-Workflow nach "dotnet publish":
-;   iscc /DAppVersion=1.1.0 /DSourceDir=..\publish installer\GuiForIPBan.iss
-; (publish braucht dafür GuiForIPBan.exe, die DLLs daneben und LICENSE.txt, siehe build.yml)
+;   iscc /DAppVersion=1.1.1 /DSourceDir=..\publish-setup installer\GuiForIPBan.iss
+; (publish-setup braucht GuiForIPBan.exe, die DLLs daneben und LICENSE.txt, siehe build.yml)
 ; Ergebnis: setup-out\GUI-for-IPBan-Setup.exe (der Workflow benennt sie mit Version um).
 ; Die AppId ist fest (für Updates); dieselbe steht in app\src\GuiForIPBan.App\Services\InstallInfo.cs.
 ;
-; Installiert nach "Programme" mit Administratorrechten: das Programm steuert den IPBan-Dienst und läuft ohnehin
-; als Administrator, darum kann es beim Update seine EXE dort selbst austauschen. Nur dort ist auch der Autostart
-; mit höchsten Rechten sicher.
+; Installiert nach "Programme" mit Administratorrechten, die nativen DLLs (WPF, SQLite) liegen neben der EXE statt im
+; Temp-Ordner entpackt: nur dort ist der Autostart mit höchsten Rechten sicher. Updates aus dem Programm laden dieses
+; Setup (signiert) und spielen es still ein (/VERYSILENT, /AppArgs=--minimized), siehe AppUpdate.RunSetup.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
 #ifndef SourceDir
-  #define SourceDir "..\publish"
+  #define SourceDir "..\publish-setup"
 #endif
 #define AppName "GUI for IPBan"
 #define AppExe "GuiForIPBan.exe"
@@ -82,6 +82,8 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+; Update aus dem Programm (AppUpdate.RunSetup, still): danach die neue Fassung wieder starten, auf Wunsch nur im Infobereich
+Filename: "{app}\{#AppExe}"; Parameters: "--nach-update {param:AppArgs|}"; Flags: nowait; Check: WizardSilent
 
 [UninstallRun]
 ; Autostart-Aufgabe aus den Einstellungen des Programms (Services\Autostart.cs) mit entfernen

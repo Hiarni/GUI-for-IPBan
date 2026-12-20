@@ -40,9 +40,9 @@ Overview with live ticker · Ban and unban · Whitelist and blacklist · Rules i
 [Releases](../../releases/latest) offer both:
 
 - **Setup** (recommended): `GUI-for-IPBan-Setup-vX.Y.Z.exe` installs to `C:\Program Files\GUI for IPBan`, with a Start menu entry; uninstall through Windows Settings → Apps. Only the installed copy can start with Windows.
-- **Portable:** unzip `GUI-for-IPBan-vX.Y.Z.zip` and run `GuiForIPBan.exe`, no installation.
+- **Portable:** unzip `GUI-for-IPBan-vX.Y.Z.zip` and run `GuiForIPBan.exe`: a single EXE, no installation.
 
-Both need an installed IPBan and administrator rights, but no .NET. The app fetches updates itself (Settings → App) and only accepts packages with a valid signature. Windows SmartScreen may warn on the first start because the app is not signed with a purchased certificate: “More info” → “Run anyway”.
+Both need an installed IPBan and administrator rights, but no .NET. The app fetches updates itself (Settings → App) and only accepts packages with a valid signature: the installed version silently runs the new setup, the portable one swaps its EXE. Windows SmartScreen may warn on the first start because the app is not signed with a purchased certificate: “More info” → “Run anyway”.
 
 ## How it works
 

@@ -38,9 +38,9 @@
 Unter [Releases](../../releases/latest) gibt es beides:
 
 - **Setup** (empfohlen): `GUI-for-IPBan-Setup-vX.Y.Z.exe` installiert nach `C:\Program Files\GUI for IPBan`, mit Startmenü-Eintrag; entfernen über Windows-Einstellungen → Apps. Nur die installierte Fassung kann mit Windows starten.
-- **Portabel:** `GUI-for-IPBan-vX.Y.Z.zip` entpacken und `GuiForIPBan.exe` starten, ohne Installation.
+- **Portabel:** `GUI-for-IPBan-vX.Y.Z.zip` entpacken und `GuiForIPBan.exe` starten: eine einzelne EXE, ohne Installation.
 
-Beide brauchen ein installiertes IPBan und Administratorrechte, aber kein .NET. Updates holt sich das Programm selbst (Einstellungen → Programm) und nimmt nur Pakete mit gültiger Signatur an. Windows SmartScreen kann beim ersten Start warnen, weil das Programm nicht mit einem gekauften Zertifikat signiert ist: „Weitere Informationen“ → „Trotzdem ausführen“.
+Beide brauchen ein installiertes IPBan und Administratorrechte, aber kein .NET. Updates holt sich das Programm selbst (Einstellungen → Programm) und nimmt nur Pakete mit gültiger Signatur an: die installierte Fassung spielt dafür still das neue Setup ein, die portable tauscht ihre EXE. Windows SmartScreen kann beim ersten Start warnen, weil das Programm nicht mit einem gekauften Zertifikat signiert ist: „Weitere Informationen“ → „Trotzdem ausführen“.
 
 ## Wie es arbeitet
 

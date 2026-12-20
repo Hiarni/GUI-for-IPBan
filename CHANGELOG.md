@@ -12,6 +12,11 @@
 
 </div>
 
+## 1.1.1
+
+- Die portable Fassung ist wieder eine einzelne EXE ohne weitere Dateien in der ZIP
+- Die installierte Fassung aktualisiert sich über das signierte Setup: still im Hintergrund, danach startet die neue Version von selbst
+
 ## 1.1.0
 
 - Programm-Update in den Einstellungen: prüft GitHub, zeigt die Neuerungen und installiert nur Pakete mit gültiger Signatur; der Changelog ist eingebaut und aufklappbar

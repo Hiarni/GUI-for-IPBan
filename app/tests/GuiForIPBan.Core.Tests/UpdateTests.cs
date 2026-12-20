@@ -123,4 +123,66 @@ public class UpdateTests
     [InlineData(".update.dll", false)]
     [InlineData("a/b.dll", false)]
     public void Nur_einfache_DLL_Namen(string name, bool ok) => Assert.Equal(ok, AppUpdate.IsProgramDll(name));
+
+    /// <summary>Wie ein echtes Release: Setup und portable ZIP, beide im Signaturblock.</summary>
+    private static string ReleaseBoth(string sha2, bool signSetup) => JsonSerializer.Serialize(new
+    {
+        tag_name = "v1.1.1",
+        draft = false,
+        prerelease = false,
+        body = "* Neu\n\n<!-- gimbo-signature\n" +
+               (signSetup ? $"GUI-for-IPBan-Setup-v1.1.1.exe {Sign(Key, "GUI-for-IPBan-Setup-v1.1.1.exe", sha2)}\n" : "") +
+               $"GUI-for-IPBan-v1.1.1.zip {Sign(Key, "GUI-for-IPBan-v1.1.1.zip", Sha)}\n-->\n",
+        assets = new[]
+        {
+            new { name = "GUI-for-IPBan-Setup-v1.1.1.exe", browser_download_url = "https://github.com/Hiarni/GUI-for-IPBan/releases/download/v1.1.1/GUI-for-IPBan-Setup-v1.1.1.exe", digest = "sha256:" + sha2 },
+            new { name = "GUI-for-IPBan-v1.1.1.zip", browser_download_url = "https://github.com/Hiarni/GUI-for-IPBan/releases/download/v1.1.1/GUI-for-IPBan-v1.1.1.zip", digest = "sha256:" + Sha },
+        },
+    });
+
+    [Fact]
+    public void Setup_und_ZIP_werden_getrennt_erkannt()
+    {
+        var sha2 = new string('a', 64);
+        var r = AppUpdate.Parse(ReleaseBoth(sha2, signSetup: true), Pub)!;
+        Assert.Equal("1.1.1", r.VersionText);
+        Assert.EndsWith("GUI-for-IPBan-v1.1.1.zip", r.ZipUrl!.ToString());
+        Assert.EndsWith("GUI-for-IPBan-Setup-v1.1.1.exe", r.SetupUrl!.ToString());
+        Assert.Equal(sha2, r.SetupSha256);
+        Assert.True(r.SignedFor(installed: true));
+        Assert.True(r.SignedFor(installed: false));
+    }
+
+    [Fact]
+    public void Unsigniertes_Setup_gilt_nicht_fuer_die_installierte_Fassung()
+    {
+        var r = AppUpdate.Parse(ReleaseBoth(new string('b', 64), signSetup: false), Pub)!;
+        Assert.False(r.SignedFor(installed: true));
+        Assert.True(r.SignedFor(installed: false));
+    }
+
+    [Fact]
+    public async Task Setup_ohne_Signatur_wird_nicht_geladen()
+    {
+        using var http = new HttpClient();
+        var release = new AppRelease(new Version(1, 1, 1), null, SetupUrl: new Uri("https://invalid.invalid/s.exe"), SetupSha256: Sha, SetupSigned: false);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => AppUpdate.PrepareSetupAsync(http, release, Path.Combine(Path.GetTempPath(), "x.exe")));
+    }
+
+    [Fact]
+    public void Installiert_heisst_Deinstaller_daneben()
+    {
+        var dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "gfi-inst-" + Guid.NewGuid().ToString("N")[..8])).FullName;
+        try
+        {
+            var exe = Path.Combine(dir, AppUpdate.ExeName);
+            Assert.False(AppUpdate.IsInstalled(exe));
+            File.WriteAllText(Path.Combine(dir, "unins000.exe"), "");
+            Assert.True(AppUpdate.IsInstalled(exe));
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
 }
