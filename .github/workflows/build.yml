@@ -79,8 +79,11 @@ jobs:
       - name: ZIP packen (portable Fassung)
         shell: pwsh
         run: |
+          # Portabel heißt eine einzige EXE: liegt etwas daneben, fehlte es in der ZIP und die Fassung startete nicht.
+          $extra = @(Get-ChildItem 'publish' -Recurse -File | Where-Object Name -ne 'GuiForIPBan.exe')
+          if ($extra.Count -gt 0) { throw "Neben der portablen EXE liegt noch: $($extra.Name -join ', ')" }
           Copy-Item 'LICENSE' 'publish\LICENSE.txt'
-          # Portabel: eine einzelne EXE; ohne Autostart ist das Entpacken in den Temp-Ordner unbedenklich.
+          # Ohne Autostart ist das Entpacken in den Temp-Ordner unbedenklich.
           Compress-Archive -Path 'publish\GuiForIPBan.exe', 'publish\LICENSE.txt' -DestinationPath 'GUI-for-IPBan.zip' -CompressionLevel Optimal
           Get-Item 'publish\GuiForIPBan.exe', 'GUI-for-IPBan.zip' | Format-Table Name, Length
 
