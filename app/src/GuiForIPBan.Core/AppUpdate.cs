@@ -201,7 +201,7 @@ public static partial class AppUpdate
         }
     }
 
-    /// <summary>Legt die neuen Dateien als „….new“ neben die laufenden; nichts wird ersetzt, wenn etwas nicht stimmt.</summary>
+    /// <summary>Legt die neue EXE als „….new“ neben die laufende; nichts wird ersetzt, wenn etwas nicht stimmt.</summary>
     public static async Task<IReadOnlyList<string>> PrepareAsync(HttpClient http, AppRelease release, string exePath, IProgress<double>? progress = null, CancellationToken ct = default)
     {
         // ohne Release-Signatur nichts laden: ein übernommenes GitHub-Konto allein darf kein Update verteilen können
@@ -223,14 +223,6 @@ public static partial class AppUpdate
                             ?? throw new InvalidOperationException(L.T("Im Update fehlt das Programm.", "The update does not contain the program."));
                 fresh.Add(newExe);
                 entry.ExtractToFile(newExe);
-                // Liegen DLLs in der ZIP, gehören sie zur selben Fassung und werden mit getauscht.
-                foreach (var dll in zip.Entries.Where(e => e.FullName == e.Name && IsProgramDll(e.Name)))
-                {
-                    var target = Path.Combine(dir, dll.Name + ".new");
-                    DeleteFile(target);
-                    fresh.Add(target);
-                    dll.ExtractToFile(target);
-                }
             }
             var fi = new FileInfo(newExe);
             if (fi.Length < 1_000_000) throw new InvalidOperationException(L.T("Das Update ist unvollständig.", "The update is incomplete."));
@@ -255,11 +247,7 @@ public static partial class AppUpdate
         }
     }
 
-    /// <summary>Nur einfache DLL-Namen ohne Pfad (Schutz vor „..\“ im ZIP).</summary>
-    public static bool IsProgramDll(string name) =>
-        name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && !name.StartsWith('.');
-
-    /// <summary>Windows erlaubt, laufende EXE und geladene DLLs umzubenennen. Scheitert ein Schritt, kommt alles zurück.</summary>
+    /// <summary>Windows erlaubt, die laufende EXE umzubenennen. Scheitert ein Schritt, kommt alles zurück.</summary>
     public static void Swap(IReadOnlyList<string> fresh)
     {
         var done = new List<string>();
@@ -298,17 +286,6 @@ public static partial class AppUpdate
         foreach (var f in new[] { exePath + ".old", exePath + ".new" })
         {
             try { DeleteFile(f); } catch { }
-        }
-        try
-        {
-            if (Path.GetDirectoryName(exePath) is { Length: > 0 } d && Directory.Exists(d))
-                foreach (var f in Directory.GetFiles(d, "*.dll.old").Concat(Directory.GetFiles(d, "*.dll.new")))
-                {
-                    try { DeleteFile(f); } catch { }
-                }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
         }
         try
         {

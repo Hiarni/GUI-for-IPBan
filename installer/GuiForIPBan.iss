@@ -86,5 +86,3 @@ Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""GUI for IPBan"" /F"; 
 Type: files; Name: "{app}\{#AppExe}.old"
 Type: files; Name: "{app}\{#AppExe}.new"
 Type: files; Name: "{app}\.update-*"
-Type: files; Name: "{app}\*.dll.old"
-Type: files; Name: "{app}\*.dll.new"

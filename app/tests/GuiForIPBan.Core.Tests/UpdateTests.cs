@@ -72,24 +72,19 @@ public class UpdateTests
     }
 
     [Fact]
-    public void Swap_tauscht_EXE_und_DLLs_und_raeumt_auf()
+    public void Swap_tauscht_die_EXE_und_raeumt_auf()
     {
         var dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "gfi-swap-" + Guid.NewGuid().ToString("N")[..8])).FullName;
         try
         {
             var exe = Path.Combine(dir, AppUpdate.ExeName);
             File.WriteAllText(exe, "alt");
-            File.WriteAllText(Path.Combine(dir, "wpfgfx_cor3.dll"), "alt");
             File.WriteAllText(exe + ".new", "neu");
-            File.WriteAllText(Path.Combine(dir, "wpfgfx_cor3.dll.new"), "neu");
-            File.WriteAllText(Path.Combine(dir, "e_sqlite3.dll.new"), "neu");
-            AppUpdate.Swap([exe + ".new", Path.Combine(dir, "wpfgfx_cor3.dll.new"), Path.Combine(dir, "e_sqlite3.dll.new")]);
+            AppUpdate.Swap([exe + ".new"]);
             Assert.Equal("neu", File.ReadAllText(exe));
-            Assert.Equal("neu", File.ReadAllText(Path.Combine(dir, "wpfgfx_cor3.dll")));
-            Assert.Equal("neu", File.ReadAllText(Path.Combine(dir, "e_sqlite3.dll")));
             Assert.True(File.Exists(exe + ".old"));
             AppUpdate.CleanupOld(exe);
-            Assert.Empty(Directory.GetFiles(dir, "*.old"));
+            Assert.Equal(new[] { exe }, Directory.GetFiles(dir));
         }
         finally
         {
@@ -107,7 +102,7 @@ public class UpdateTests
             File.WriteAllText(exe, "alt");
             File.WriteAllText(exe + ".new", "neu");
             // die zweite neue Datei fehlt: der Tausch scheitert, die EXE muss wieder die alte sein
-            Assert.ThrowsAny<IOException>(() => AppUpdate.Swap([exe + ".new", Path.Combine(dir, "fehlt.dll.new")]));
+            Assert.ThrowsAny<IOException>(() => AppUpdate.Swap([exe + ".new", Path.Combine(dir, "fehlt.txt.new")]));
             Assert.Equal("alt", File.ReadAllText(exe));
         }
         finally
@@ -115,14 +110,6 @@ public class UpdateTests
             Directory.Delete(dir, true);
         }
     }
-
-    [Theory]
-    [InlineData("wpfgfx_cor3.dll", true)]
-    [InlineData("e_sqlite3.dll", true)]
-    [InlineData("LICENSE.txt", false)]
-    [InlineData(".update.dll", false)]
-    [InlineData("a/b.dll", false)]
-    public void Nur_einfache_DLL_Namen(string name, bool ok) => Assert.Equal(ok, AppUpdate.IsProgramDll(name));
 
     /// <summary>Wie ein echtes Release: Setup und portable ZIP, beide im Signaturblock.</summary>
     private static string ReleaseBoth(string sha2, bool signSetup) => JsonSerializer.Serialize(new
