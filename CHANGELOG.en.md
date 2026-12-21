@@ -12,6 +12,19 @@
 
 </div>
 
+## 1.1.4
+
+<details>
+<summary><picture><img align="absmiddle" src="https://cdn.jsdelivr.net/gh/Hiarni/GUI-for-IPBan@main/docs/badges/fix-en-1.svg" alt="1 bug fix – Show list"></picture></summary>
+
+<br>
+
+| Area | What is better now |
+|:--|:--|
+| <picture><img src="https://img.shields.io/badge/Own_IP-EF4444?style=flat-square" alt="Own IP"></picture> | Your own IP can no longer be banned through a network on the blacklist or a different IPv6 spelling either |
+
+</details>
+
 ## 1.1.3
 
 <details>

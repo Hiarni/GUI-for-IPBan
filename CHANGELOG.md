@@ -12,6 +12,19 @@
 
 </div>
 
+## 1.1.4
+
+<details>
+<summary><picture><img align="absmiddle" src="https://cdn.jsdelivr.net/gh/Hiarni/GUI-for-IPBan@main/docs/badges/fix-de-1.svg" alt="1 Fehlerbehebung – Liste anzeigen"></picture></summary>
+
+<br>
+
+| Bereich | Was jetzt besser ist |
+|:--|:--|
+| <picture><img src="https://img.shields.io/badge/Eigene_IP-EF4444?style=flat-square" alt="Eigene IP"></picture> | Die eigene IP lässt sich auch über ein Netz auf der Blacklist oder eine andere IPv6-Schreibweise nicht mehr sperren |
+
+</details>
+
 ## 1.1.3
 
 <details>
