@@ -99,10 +99,10 @@ public sealed partial class MainViewModel
         }
         if (key == "Blacklist")
         {
-            var own = parts.Where(p => p == _stats.PublicIp || p == _stats.LocalIp).ToList();
+            var own = parts.Where(p => Commands.HitsOwn(p, [_stats.PublicIp, _stats.LocalIp])).ToList();
             if (own.Count > 0)
             {
-                Show(L.T($"{string.Join(", ", own)} ist die eigene Adresse dieses PCs und kommt nicht auf die Blacklist.", $"{string.Join(", ", own)} is this PC's own address and does not go on the blacklist."), InfoBarSeverity.Warning);
+                Show(L.T($"{string.Join(", ", own)} enthält die eigene Adresse dieses PCs und kommt nicht auf die Blacklist.", $"{string.Join(", ", own)} contains this PC's own address and does not go on the blacklist."), InfoBarSeverity.Warning);
                 return false;
             }
         }

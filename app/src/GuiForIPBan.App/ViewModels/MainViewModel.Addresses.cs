@@ -212,8 +212,7 @@ public sealed partial class MainViewModel
     public async Task BanAsync(IReadOnlyList<string> ips, bool ask = true, string note = "")
     {
         if (ips.Count == 0 || !NeedWrite()) return;
-        var own = new[] { _stats.PublicIp, _stats.LocalIp }.Where(s => s.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var blocked = ips.Where(own.Contains).ToList();
+        var blocked = ips.Where(i => Commands.HitsOwn(i, [_stats.PublicIp, _stats.LocalIp])).ToList();
         if (blocked.Count > 0)
         {
             Show(L.T($"{string.Join(", ", blocked)} ist die eigene Adresse dieses PCs und wird nicht gesperrt.", $"{string.Join(", ", blocked)} is this PC's own address and is not banned."), InfoBarSeverity.Warning);

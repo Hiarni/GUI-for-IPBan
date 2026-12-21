@@ -77,6 +77,19 @@ public sealed class CoreTests : IDisposable
     }
 
     [Fact]
+    public void Own_ip_is_found_by_address_not_by_spelling()
+    {
+        string[] own = ["203.0.113.50", "2001:db8::1", ""];
+        Assert.True(Commands.HitsOwn("203.0.113.50", own));
+        Assert.True(Commands.HitsOwn("203.0.113.0/24", own));
+        Assert.True(Commands.HitsOwn("2001:DB8:0::1", own));
+        Assert.True(Commands.HitsOwn("2001:db8::/32", own));
+        Assert.False(Commands.HitsOwn("203.0.114.0/24", own));
+        Assert.False(Commands.HitsOwn("example.com", own));
+        Assert.False(Commands.HitsOwn("203.0.113.50", ["", ""]));
+    }
+
+    [Fact]
     public void Ban_file_has_only_valid_ips_and_no_tmp_left()
     {
         var file = Commands.Ban(_dir, ["1.2.3.4", " 1.2.3.4 ", "quatsch", "2001:db8::7"]);

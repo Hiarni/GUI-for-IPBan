@@ -81,6 +81,9 @@ public static class Commands
         return false;
     }
 
+    /// <summary>Trifft der Eintrag (IP oder Netz) eine der eigenen Adressen? Vergleicht Adressen, nicht Schreibweisen (IPv6).</summary>
+    public static bool HitsOwn(string entry, IEnumerable<string> own) => own.Any(ip => ip.Length > 0 && Covers([entry], ip));
+
     // eigener Vergleich statt IPNetwork.TryParse: das lehnt „192.168.1.5/24“ (Hostbits gesetzt) ab, IPBan nimmt es an
     private static bool InNet(IPAddress ip, string cidr)
     {
