@@ -74,6 +74,7 @@ public sealed partial class MainViewModel : ObservableObject
     public async Task StartAsync()
     {
         await RefreshAsync(full: true);
+        DropPortableAutostart();
         _timer.Start();
     }
 

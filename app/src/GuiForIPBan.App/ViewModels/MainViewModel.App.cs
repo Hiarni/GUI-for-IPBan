@@ -97,7 +97,8 @@ public sealed partial class MainViewModel
             SaveSettings();
             OnPropertyChanged();
             // Aufgabe mit dem neuen Startschalter neu schreiben
-            if (Environment.ProcessPath is { } exe && Autostart.IsOnForThisExe) Autostart.Enable(exe, value);
+            if (Environment.ProcessPath is { } exe && Autostart.IsOnForThisExe && !Autostart.Enable(exe, value))
+                Show(L.T("Die Aufgabe für den Autostart ließ sich nicht ändern. Bitte den Autostart aus- und wieder einschalten.", "The autostart task could not be changed. Please turn autostart off and on again."), InfoBarSeverity.Warning);
         }
     }
 
@@ -117,6 +118,19 @@ public sealed partial class MainViewModel
         UpdateText = last == default ? L.T("Noch nicht geprüft.", "Not checked yet.")
             : last.Date == DateTime.Today ? L.T($"Zuletzt geprüft um {last:HH:mm}.", $"Last checked at {last:HH:mm}.")
             : L.T($"Zuletzt geprüft am {last:dd.MM.yyyy}.", $"Last checked on {last:dd/MM/yyyy}.");
+    }
+
+    /// <summary>Bis 1.1.4 ging der Autostart auch portabel; so eine Aufgabe startet weiter mit Adminrechten und muss weg.</summary>
+    private void DropPortableAutostart()
+    {
+        if (!AutostartOn || Installed || !IsAdmin) return;
+        Autostart.Disable();
+        AutostartOn = Autostart.IsOnForThisExe;
+        OnPropertyChanged(nameof(AutostartSwitch));
+        if (AutostartOn) return;
+        var text = L.T("Der Autostart ist aus: Für die portable Fassung ist er nicht sicher. Mit dem Setup installiert geht er wieder.", "Autostart is off: it is not safe for the portable copy. It works again once installed with the setup.");
+        if (App.StartsHidden) Views.Toast.Show(L.T("Autostart ausgeschaltet", "Autostart turned off"), text);
+        else Show(text, InfoBarSeverity.Warning);
     }
 
     /// <summary>Nur für eine EXE, die allein Administratoren ändern können: sie startet beim Anmelden mit Adminrechten.</summary>
@@ -144,7 +158,10 @@ public sealed partial class MainViewModel
             }
             if (!SecureLocation.IsSecure(exe))
             {
-                Show(L.T("Die portable Fassung liegt in einem Ordner, den auch andere Programme ändern dürfen. Mit Adminrechten beim Anmelden zu starten wäre dort unsicher. Bitte GUI für IPBan mit dem Setup installieren.",
+                if (AppUpdate.IsInstalled(exe))
+                    Show(L.T("Der Installationsordner lässt sich auch von anderen Programmen ändern. Mit Adminrechten beim Anmelden zu starten wäre dort unsicher. Bitte unter C:\\Programme neu installieren.",
+                             "Other programs may change the installation folder too. Starting with admin rights at sign-in would be unsafe there. Please reinstall under C:\\Program Files."), InfoBarSeverity.Warning);
+                else Show(L.T("Die portable Fassung liegt in einem Ordner, den auch andere Programme ändern dürfen. Mit Adminrechten beim Anmelden zu starten wäre dort unsicher. Bitte GUI für IPBan mit dem Setup installieren.",
                          "The portable copy sits in a folder that other programs may change too. Starting it with admin rights at sign-in would be unsafe there. Please install GUI for IPBan with the setup."), InfoBarSeverity.Warning);
                 return;
             }
