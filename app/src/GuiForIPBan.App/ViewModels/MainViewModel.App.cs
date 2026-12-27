@@ -192,6 +192,9 @@ public sealed partial class MainViewModel
 
     private AppRelease? _release;
 
+    // nach einem Fehlschlag nicht jede Stunde alles neu laden; der Knopf geht immer
+    private DateTime _autoPausedUntil;
+
     /// <summary>Mit dem Setup installiert (aktualisiert sich über das Setup), sonst portabel (tauscht die EXE).</summary>
     private static bool Installed => Environment.ProcessPath is { } p && AppUpdate.IsInstalled(p);
 
@@ -217,7 +220,7 @@ public sealed partial class MainViewModel
     /// <summary>Nur einspielen, wenn niemand damit arbeitet (Fenster versteckt oder minimiert, kein Dialog offen).</summary>
     public void InstallIfAutomatic()
     {
-        if (Settings.Updates != UpdateMode.Automatic || !UpdateReady || _release?.SignedFor(Installed) != true || UpdateBusy) return;
+        if (Settings.Updates != UpdateMode.Automatic || !UpdateReady || DateTime.Now < _autoPausedUntil || _release?.SignedFor(Installed) != true || UpdateBusy) return;
         var app = System.Windows.Application.Current;
         var main = app.MainWindow;
         var idle = main is null || !main.IsVisible || main.WindowState == System.Windows.WindowState.Minimized;
@@ -244,6 +247,10 @@ public sealed partial class MainViewModel
             SaveSettings();
             _release = r is not null && r.Version > AppUpdate.Norm(new Version(App.VersionText)) ? r : null;
             UpdateReady = _release is not null;
+            // bleibt UpdateReady true, meldet es ein neueres Release nicht von selbst
+            OnPropertyChanged(nameof(UpdateNewsTitle));
+            OnPropertyChanged(nameof(UpdateNews));
+            OnPropertyChanged(nameof(HasUpdateNews));
             if (_release is null)
             {
                 UpdateText = L.T($"Zuletzt geprüft um {DateTime.Now:HH:mm}.", $"Last checked at {DateTime.Now:HH:mm}.");
@@ -319,6 +326,7 @@ public sealed partial class MainViewModel
             catch (Exception ex)
             {
                 // die neuen Dateien liegen schon da: nur der Neustart klappte nicht
+                _autoPausedUntil = DateTime.MaxValue;
                 App.LogError(ex);
                 UpdateText = L.T($"Version {_release.VersionText} ist installiert und gilt nach einem Neustart des Programms.", $"Version {_release.VersionText} is installed and takes effect after restarting the app.");
                 UpdateBadge = L.T("Neustart nötig", "Restart needed");
@@ -329,6 +337,7 @@ public sealed partial class MainViewModel
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException or IOException or UnauthorizedAccessException or InvalidDataException or System.ComponentModel.Win32Exception)
         {
+            _autoPausedUntil = DateTime.Now.AddHours(24);
             UpdateText = ex.Message;
             UpdateBadge = L.T("Update gescheitert", "Update failed");
             UpdateTone = "Error";
