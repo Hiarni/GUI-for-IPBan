@@ -103,7 +103,20 @@ public sealed partial class IpRow : ObservableObject
 
 public sealed partial class MainViewModel
 {
-    public ObservableCollection<IpRow> Rows { get; } = [];
+    public RowList Rows { get; } = [];
+
+    /// <summary>Ersetzt alles in einem Schritt: zehntausende einzelne Änderungen ließen das Fenster einfrieren.</summary>
+    public sealed class RowList : ObservableCollection<IpRow>
+    {
+        public void Replace(IEnumerable<IpRow> rows)
+        {
+            Items.Clear();
+            foreach (var r in rows) Items.Add(r);
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
+            OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
+            OnCollectionChanged(new System.Collections.Specialized.NotifyCollectionChangedEventArgs(System.Collections.Specialized.NotifyCollectionChangedAction.Reset));
+        }
+    }
     public ICollectionView RowsView { get; private set; } = null!;
 
     [ObservableProperty] private string _addressFilter = "All";
@@ -116,9 +129,10 @@ public sealed partial class MainViewModel
     private void InitAddresses()
     {
         RowsView = CollectionViewSource.GetDefaultView(Rows);
-        RowsView.SortDescriptions.Add(new SortDescription(nameof(IpRow.SortKey), ListSortDirection.Ascending));
-        RowsView.SortDescriptions.Add(new SortDescription(nameof(IpRow.BanStart), ListSortDirection.Descending));
-        RowsView.SortDescriptions.Add(new SortDescription(nameof(IpRow.LastFailed), ListSortDirection.Descending));
+        // eigener Vergleich statt SortDescriptions: die lesen jede Eigenschaft per Reflection (bei 50.000 Adressen Sekunden)
+        ((ListCollectionView)RowsView).CustomSort = Comparer<IpRow>.Create((a, b) =>
+            a.SortKey != b.SortKey ? a.SortKey.CompareTo(b.SortKey) :
+            Nullable.Compare(b.BanStart, a.BanStart) is not 0 and var c ? c : Nullable.Compare(b.LastFailed, a.LastFailed));
         RowsView.Filter = o => o is IpRow r && Matches(r);
     }
 
@@ -148,21 +162,24 @@ public sealed partial class MainViewModel
         _entriesSig = sig;
         var byIp = Rows.ToDictionary(r => r.Ip, StringComparer.OrdinalIgnoreCase);
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var fresh = new List<IpRow>();
         foreach (var e in _entries)
         {
-            seen.Add(e.Ip);
-            if (!byIp.TryGetValue(e.Ip, out var row))
-            {
-                row = new IpRow(e.Ip);
-                Rows.Add(row);
-            }
+            if (!seen.Add(e.Ip)) continue;
+            if (!byIp.TryGetValue(e.Ip, out var row)) fresh.Add(row = new IpRow(e.Ip));
             row.Update(e);
         }
-        foreach (var gone in Rows.Where(r => !seen.Contains(r.Ip)).ToList())
+        // Aus der Datenbank verschwunden (entsperrt und vergessen). War sie nur hier vorgemerkt, noch warten.
+        var gone = Rows.Where(r => !seen.Contains(r.Ip) && !(r.Pending.Length > 0 && PendingFiles > 0)).ToHashSet();
+        var bulk = fresh.Count + gone.Count > 200;
+        if (bulk)
         {
-            // Aus der Datenbank verschwunden (entsperrt und vergessen). War sie nur hier vorgemerkt, noch warten.
-            if (gone.Pending.Length > 0 && PendingFiles > 0) continue;
-            Rows.Remove(gone);
+            Rows.Replace(Rows.Where(r => !gone.Contains(r)).Concat(fresh).ToList());
+        }
+        else
+        {
+            foreach (var r in gone) Rows.Remove(r);
+            foreach (var r in fresh) Rows.Add(r);
         }
         if (PendingFiles == 0)
         {
@@ -172,7 +189,8 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(CountBanned));
         OnPropertyChanged(nameof(CountWatched));
         OnPropertyChanged(nameof(HasRows));
-        if (changed) RefreshView();
+        if (bulk) ShownCount = Rows.Count(Matches); // Replace hat die Ansicht schon neu geordnet
+        else if (changed || fresh.Count + gone.Count > 0) RefreshView();
     }
 
     private int _entriesSig;
