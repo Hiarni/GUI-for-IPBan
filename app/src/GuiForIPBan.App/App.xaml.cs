@@ -60,6 +60,12 @@ public partial class App : Application
         _single = new SingleInstance(args.Contains("--nach-update") ? TimeSpan.FromSeconds(15) : default);
         if (!_single.IsFirst)
         {
+            // Läuft noch die alte portable Fassung, käme diese hier nie zum Aufräumen: bei jeder Anmeldung startete die alte zuerst.
+            if (Autostart.DropPortable() is { } removed)
+                System.Windows.MessageBox.Show(removed
+                    ? L.T("Eine andere Fassung von GUI für IPBan läuft noch. Ihr Autostart wurde entfernt, weil er für die portable Fassung nicht sicher ist.\n\nBitte die laufende Fassung über Rechtsklick auf das Symbol neben der Uhr beenden und das Programm danach neu starten.",
+                          "Another copy of GUI for IPBan is still running. Its autostart was removed because it is not safe for the portable copy.\n\nPlease exit the running copy with a right-click on the icon next to the clock, then start the program again.")
+                    : Autostart.NotRemovedText, L.T("GUI für IPBan", "GUI for IPBan"));
             _single.SignalFirst();
             _skipSave = true;
             Shutdown();
@@ -192,6 +198,7 @@ public partial class App : Application
     private static async Task StartBackgroundAsync()
     {
         await Vm.StartAsync();
+        Vm.DropPortableAutostart();
         await Vm.CheckUpdateAutoAsync();
     }
 

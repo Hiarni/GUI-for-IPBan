@@ -120,21 +120,14 @@ public sealed partial class MainViewModel
             : L.T($"Zuletzt geprüft am {last:dd.MM.yyyy}.", $"Last checked on {last:dd/MM/yyyy}.");
     }
 
-    /// <summary>
-    /// Bis 1.1.4 ging der Autostart auch portabel; so eine Aufgabe startet weiter mit Adminrechten und muss weg, auch wenn
-    /// inzwischen die installierte Fassung läuft.
-    /// </summary>
-    private void DropPortableAutostart()
+    public void DropPortableAutostart()
     {
-        if (!IsAdmin || Autostart.TaskCommand() is not { } command || AppUpdate.IsInstalled(command)) return;
-        Autostart.Disable();
+        if (Autostart.DropPortable() is not { } removed) return;
         AutostartOn = Autostart.IsOnForThisExe;
         OnPropertyChanged(nameof(AutostartSwitch));
-        if (Autostart.TaskCommand() is not null)
+        if (!removed)
         {
-            Tell(L.T("Autostart nicht entfernt", "Autostart not removed"),
-                L.T($"Eine portable Fassung startet noch mit Windows, das ist nicht sicher. Bitte die Aufgabe „{Autostart.TaskName}“ in der Aufgabenplanung löschen.",
-                    $"A portable copy still starts with Windows, which is not safe. Please delete the task “{Autostart.TaskName}” in Task Scheduler."));
+            Tell(L.T("Autostart nicht entfernt", "Autostart not removed"), Autostart.NotRemovedText);
             return;
         }
         Tell(L.T("Autostart ausgeschaltet", "Autostart turned off"), Installed

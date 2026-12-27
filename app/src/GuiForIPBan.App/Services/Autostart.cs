@@ -89,6 +89,20 @@ public static class Autostart
         if (TaskCommand() is not null) Schtasks("/Delete", "/TN", TaskName, "/F");
     }
 
+    /// <summary>
+    /// Bis 1.1.4 ging der Autostart auch portabel; so eine Aufgabe startet weiter mit Adminrechten und muss weg, egal
+    /// welche Fassung gerade läuft. true = entfernt, false = ließ sich nicht entfernen, null = es gibt keine.
+    /// </summary>
+    public static bool? DropPortable()
+    {
+        if (!Environment.IsPrivilegedProcess || TaskCommand() is not { } command || AppUpdate.IsInstalled(command)) return null;
+        Disable();
+        return TaskCommand() is null;
+    }
+
+    public static string NotRemovedText => L.T($"Eine portable Fassung startet noch mit Windows, das ist nicht sicher. Bitte die Aufgabe „{TaskName}“ in der Aufgabenplanung löschen.",
+        $"A portable copy still starts with Windows, which is not safe. Please delete the task “{TaskName}” in Task Scheduler.");
+
     private static dynamic? Root()
     {
         var type = Type.GetTypeFromProgID("Schedule.Service");
