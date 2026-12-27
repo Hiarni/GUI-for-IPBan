@@ -40,8 +40,17 @@ public sealed class Tray : IDisposable
             if (e.Button == Forms.MouseButtons.Left) _open();
             else if (e.Button == Forms.MouseButtons.Right) ShowMenu();
         };
+        // Startet der Explorer neu, legt NotifyIcon das Symbol auf diese Nachricht hin neu an. Windows hält sie von
+        // Programmen mit Adminrechten fern, solange sie nicht ausdrücklich erlaubt ist (1 = MSGFLT_ADD).
+        ChangeWindowMessageFilter(RegisterWindowMessage("TaskbarCreated"), 1);
         Update();
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern uint RegisterWindowMessage(string name);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool ChangeWindowMessageFilter(uint message, uint flag);
 
     private static string Title => L.T("GUI für IPBan", "GUI for IPBan");
 
