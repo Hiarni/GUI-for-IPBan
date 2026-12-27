@@ -97,7 +97,7 @@ public sealed partial class MainViewModel
             SaveSettings();
             OnPropertyChanged();
             // Aufgabe mit dem neuen Startschalter neu schreiben
-            if (AutostartOn && Environment.ProcessPath is { } exe && Autostart.IsOnForThisExe) Autostart.Enable(exe, value);
+            if (Environment.ProcessPath is { } exe && Autostart.IsOnForThisExe) Autostart.Enable(exe, value);
         }
     }
 
@@ -112,7 +112,7 @@ public sealed partial class MainViewModel
 
     private void InitApp()
     {
-        AutostartOn = Autostart.IsOn;
+        AutostartOn = Autostart.IsOnForThisExe;
         var last = Settings.LastUpdateCheck;
         UpdateText = last == default ? L.T("Noch nicht geprüft.", "Not checked yet.")
             : last.Date == DateTime.Today ? L.T($"Zuletzt geprüft um {last:HH:mm}.", $"Last checked at {last:HH:mm}.")
@@ -136,6 +136,12 @@ public sealed partial class MainViewModel
                 Show(L.T("Die Entwicklungsfassung kommt nicht in den Autostart.", "The development build is not added to autostart."), InfoBarSeverity.Warning);
                 return;
             }
+            if (!AppUpdate.IsInstalled(exe) && SecureLocation.IsSecure(exe))
+            {
+                Show(L.T("Den Autostart gibt es nur mit der installierten Fassung: Die portable EXE entpackt Teile in den Temp-Ordner, den auch andere Programme ändern dürfen. Bitte GUI für IPBan mit dem Setup installieren.",
+                         "Autostart works only with the installed copy: the portable EXE unpacks parts of itself to the temp folder, which other programs may change too. Please install GUI for IPBan with the setup."), InfoBarSeverity.Warning);
+                return;
+            }
             if (!SecureLocation.IsSecure(exe))
             {
                 Show(L.T("Die portable Fassung liegt in einem Ordner, den auch andere Programme ändern dürfen. Mit Adminrechten beim Anmelden zu starten wäre dort unsicher. Bitte GUI für IPBan mit dem Setup installieren.",
@@ -147,7 +153,7 @@ public sealed partial class MainViewModel
         }
         finally
         {
-            AutostartOn = Autostart.IsOn;
+            AutostartOn = Autostart.IsOnForThisExe;
             OnPropertyChanged(nameof(AutostartSwitch));
         }
     }

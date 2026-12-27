@@ -29,15 +29,15 @@ public static class Autostart
         }
     }
 
-    public static bool IsOn => TaskCommand() is not null;
-
+    /// <summary>Eine Aufgabe für eine andere (vielleicht gelöschte) EXE zählt nicht; Einschalten ersetzt sie.</summary>
     public static bool IsOnForThisExe =>
         TaskCommand() is { } cmd && Environment.ProcessPath is { } exe && string.Equals(Path.GetFullPath(cmd), Path.GetFullPath(exe), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Aufgabe anlegen oder ersetzen; false, wenn Windows sie ablehnt.</summary>
     public static bool Enable(string exe, bool minimized)
     {
-        if (!SecureLocation.IsSecure(exe)) return false;
+        // portabel nie: die EXE lädt ihre DLLs aus dem Temp-Ordner, den jedes Programm des Benutzers ändern kann
+        if (!AppUpdate.IsInstalled(exe) || !SecureLocation.IsSecure(exe)) return false;
         var xml = Xml(exe, minimized);
         try
         {
