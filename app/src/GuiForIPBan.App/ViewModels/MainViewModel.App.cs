@@ -120,17 +120,33 @@ public sealed partial class MainViewModel
             : L.T($"Zuletzt geprüft am {last:dd.MM.yyyy}.", $"Last checked on {last:dd/MM/yyyy}.");
     }
 
-    /// <summary>Bis 1.1.4 ging der Autostart auch portabel; so eine Aufgabe startet weiter mit Adminrechten und muss weg.</summary>
+    /// <summary>
+    /// Bis 1.1.4 ging der Autostart auch portabel; so eine Aufgabe startet weiter mit Adminrechten und muss weg, auch wenn
+    /// inzwischen die installierte Fassung läuft.
+    /// </summary>
     private void DropPortableAutostart()
     {
-        if (!AutostartOn || Installed || !IsAdmin) return;
+        if (!IsAdmin || Autostart.TaskCommand() is not { } command || AppUpdate.IsInstalled(command)) return;
         Autostart.Disable();
         AutostartOn = Autostart.IsOnForThisExe;
         OnPropertyChanged(nameof(AutostartSwitch));
-        if (AutostartOn) return;
-        var text = L.T("Der Autostart ist aus: Für die portable Fassung ist er nicht sicher. Mit dem Setup installiert geht er wieder.", "Autostart is off: it is not safe for the portable copy. It works again once installed with the setup.");
-        if (App.StartsHidden) Views.Toast.Show(L.T("Autostart ausgeschaltet", "Autostart turned off"), text);
-        else Show(text, InfoBarSeverity.Warning);
+        if (Autostart.TaskCommand() is not null)
+        {
+            Tell(L.T("Autostart nicht entfernt", "Autostart not removed"),
+                L.T($"Eine portable Fassung startet noch mit Windows, das ist nicht sicher. Bitte die Aufgabe „{Autostart.TaskName}“ in der Aufgabenplanung löschen.",
+                    $"A portable copy still starts with Windows, which is not safe. Please delete the task “{Autostart.TaskName}” in Task Scheduler."));
+            return;
+        }
+        Tell(L.T("Autostart ausgeschaltet", "Autostart turned off"), Installed
+            ? L.T("Der Autostart gehörte zu einer portablen Fassung, für die er nicht sicher ist. Unter „Einstellungen“ lässt er sich für diese Installation einschalten.",
+                  "Autostart belonged to a portable copy, for which it is not safe. It can be turned on for this installation under “Settings”.")
+            : L.T("Der Autostart ist aus: Für die portable Fassung ist er nicht sicher. Mit dem Setup installiert geht er wieder.", "Autostart is off: it is not safe for the portable copy. It works again once installed with the setup."));
+
+        void Tell(string title, string text)
+        {
+            if (App.StartsHidden) Views.Toast.Show(title, text);
+            else Show(text, InfoBarSeverity.Warning);
+        }
     }
 
     /// <summary>Nur für eine EXE, die allein Administratoren ändern können: sie startet beim Anmelden mit Adminrechten.</summary>
