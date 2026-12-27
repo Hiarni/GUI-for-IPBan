@@ -66,6 +66,20 @@ public static partial class LogParser
         return new LogLine(time, level, text, level is "ERROR" or "FATAL" ? LogKind.Error : LogKind.Other, "", "", "");
     }
 
+    /// <summary>
+    /// Um wie viele Zeilen das Fenster <paramref name="now"/> gegenüber <paramref name="before"/> weitergerückt ist
+    /// (so viele fallen vorn weg, der Rest kommt hinten dazu); -1, wenn beide nicht zusammenhängen.
+    /// </summary>
+    public static int Scrolled(IReadOnlyList<LogLine> before, IReadOnlyList<LogLine> now)
+    {
+        if (before.Count == 0 || now.Count == 0) return -1;
+        for (var skip = Math.Max(0, before.Count - now.Count); skip < before.Count; skip++)
+        {
+            if (before[skip] == now[0] && before[^1] == now[before.Count - skip - 1]) return skip;
+        }
+        return -1;
+    }
+
     /// <summary>Alle Zeilen einer Datei; Fortsetzungszeilen (Stacktraces) hängen an der Zeile davor.</summary>
     public static List<LogLine> ReadFile(string file)
     {

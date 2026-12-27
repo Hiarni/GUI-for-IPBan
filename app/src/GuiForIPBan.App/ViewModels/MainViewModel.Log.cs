@@ -119,18 +119,13 @@ public sealed partial class MainViewModel
             }
         });
         if (lines is null) return;
+        // hängen beide Stände zusammen, nur vorn wegnehmen und hinten anhängen: Auswahl und Bildlauf bleiben
+        var skip = LogParser.Scrolled(LogRows.Select(r => r.Line).ToList(), lines);
+        if (skip < 0) LogRows.Clear();
+        for (var i = 0; i < skip; i++) LogRows.RemoveAt(0);
         var known = LogRows.Count;
-        // nur Zeilen anhängen, wenn der Anfang gleich geblieben ist (kein Tageswechsel): Auswahl und Bildlauf bleiben
-        if (known > 0 && lines.Count >= known && lines[0] == LogRows[0].Line && lines[known - 1] == LogRows[known - 1].Line)
-        {
-            for (var i = known; i < lines.Count; i++) LogRows.Add(new LogRow(lines[i]));
-        }
-        else
-        {
-            LogRows.Clear();
-            foreach (var l in lines) LogRows.Add(new LogRow(l));
-        }
+        for (var i = known; i < lines.Count; i++) LogRows.Add(new LogRow(lines[i]));
         LogShown = LogRows.Count(LogMatches);
-        if (LogRows.Count != known) LogAppended?.Invoke();
+        if (skip != 0 || LogRows.Count != known) LogAppended?.Invoke();
     }
 }
