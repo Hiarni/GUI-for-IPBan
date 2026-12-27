@@ -91,7 +91,7 @@ public partial class MainWindow : FluentWindow
     private WindowPlace CurrentPlace()
     {
         var r = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
-        return new WindowPlace { Left = r.Left, Top = r.Top, Width = r.Width, Height = r.Height, Maximized = WindowState == WindowState.Maximized };
+        return new WindowPlace { Left = r.Left, Top = r.Top, Width = r.Width, Height = r.Height, Maximized = (WindowState == WindowState.Minimized ? RestoreState : WindowState) == WindowState.Maximized };
     }
 
     // shortcut: prüft nur gegen die Fläche aller Bildschirme zusammen, nicht je Bildschirm; reicht für abgesteckte Zweitbildschirme.
@@ -113,7 +113,7 @@ public partial class MainWindow : FluentWindow
     public void ResetPlace()
     {
         WindowState = WindowState.Normal;
-        var area = SystemParameters.WorkArea;
+        var area = Services.ScreenArea.WorkArea(this);
         Width = Math.Min(DefaultWidth, area.Width);
         Height = Math.Min(DefaultHeight, area.Height);
         Left = area.Left + (area.Width - Width) / 2;

@@ -55,7 +55,7 @@ public partial class Toast : Window
         MouseLeave += (_, _) =>
         {
             _timer.Stop();
-            _timer.Start();
+            if (!_closing) _timer.Start();
         };
         MouseLeftButtonUp += (_, e) =>
         {
@@ -65,6 +65,7 @@ public partial class Toast : Window
         };
         Closed += (_, _) =>
         {
+            _timer.Stop();
             Open.Remove(this);
             Restack();
         };
@@ -95,7 +96,8 @@ public partial class Toast : Window
 
     private static void Restack()
     {
-        var area = SystemParameters.WorkArea;
+        if (Open.LastOrDefault(t => t.IsLoaded) is not { } any) return;
+        var area = Services.ScreenArea.WorkArea(any);
         double bottom = area.Bottom - 4;
         for (int i = Open.Count - 1; i >= 0; i--)
         {
