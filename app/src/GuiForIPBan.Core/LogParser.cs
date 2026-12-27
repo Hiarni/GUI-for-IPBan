@@ -37,18 +37,19 @@ public static partial class LogParser
     [GeneratedRegex(@"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)?)\|([A-Z]+)\|[^|]*\|(.*)$")]
     private static partial Regex LineRx();
 
+    // Der Benutzername kommt vom Angreifer und darf Kommas enthalten: bis zu den festen Feldern dahinter lesen.
     // Login failure: {ip}, {user}, {source}, {count}, {log}, reason: …
-    [GeneratedRegex(@"^Login failure: ([^,]+), ([^,]*), ([^,]*), (\d+)")]
+    [GeneratedRegex(@"^Login failure: ([^,]+), (.*?), ([^,]*), (\d+)(?:,|$)")]
     private static partial Regex FailureRx();
 
     // Banning ip address: {ip}, user name: {user}, config blacklisted: …, count: …, extra info: …, duration: …
-    [GeneratedRegex(@"^Banning ip address: ([^,]+), user name: ([^,]*),")]
+    [GeneratedRegex(@"^Banning ip address: ([^,]+), user name: (.*?), config blacklisted: ")]
     private static partial Regex BanRx();
 
     [GeneratedRegex(@"^(?:Un-banning (?:whitelisted )?ip address|(Forgetting) failed login ip address) ([^\s,]+)")]
     private static partial Regex UnbanRx();
 
-    [GeneratedRegex(@"^Login succeeded, address: ([^,]+), user name: ([^,]*), source: (.*)$")]
+    [GeneratedRegex(@"^Login succeeded, address: ([^,]+), user name: (.*?), source: (.*)$")]
     private static partial Regex SuccessRx();
 
     public static LogLine? Parse(string line)
