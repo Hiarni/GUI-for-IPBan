@@ -31,7 +31,8 @@ public static class BanDb
     {
         var list = new List<IpEntry>();
         if (!File.Exists(dbFile)) return list;
-        var cs = new SqliteConnectionStringBuilder { DataSource = dbFile, Mode = SqliteOpenMode.ReadOnly, Cache = SqliteCacheMode.Private, DefaultTimeout = 5 }.ToString();
+        // Pooling aus: sonst bliebe die Datei offen und IPBan ließe sich nicht deinstallieren oder verschieben
+        var cs = new SqliteConnectionStringBuilder { DataSource = dbFile, Mode = SqliteOpenMode.ReadOnly, Cache = SqliteCacheMode.Private, DefaultTimeout = 5, Pooling = false }.ToString();
         using var conn = new SqliteConnection(cs);
         conn.Open();
         using var cmd = conn.CreateCommand();
