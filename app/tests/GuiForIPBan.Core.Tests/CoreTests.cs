@@ -96,6 +96,7 @@ public sealed class CoreTests : IDisposable
     [InlineData("203.0.113.1-203.0.113.99", true)]
     [InlineData("2001:db8::1-2001:db8::9", true)]
     [InlineData("203.0.113.1-2001:db8::9", false)]
+    [InlineData("203.0.113.99-203.0.113.1", false)]
     [InlineData("203.0.113.1-203.0.113.777", false)]
     [InlineData("mein-server.example.com", true)]
     [InlineData("server.xn--p1ai", true)]

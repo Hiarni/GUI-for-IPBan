@@ -308,7 +308,8 @@ public sealed partial class MainViewModel
     internal static (List<string> Ok, List<string> Bad) SplitIps(string text)
     {
         var parts = text.Split([',', ';', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        return (parts.Where(Commands.IsIp).ToList(), parts.Where(p => !Commands.IsIp(p)).ToList());
+        // in der Schreibweise der Datenbank, sonst gälte 2001:DB8:0::1 nach dem Sperren als fremde Adresse
+        return (parts.Where(Commands.IsIp).Select(p => System.Net.IPAddress.Parse(p).ToString()).Distinct().ToList(), parts.Where(p => !Commands.IsIp(p)).ToList());
     }
 
     /// <summary>„Immer erlauben“: auf die Whitelist und, falls gesperrt, gleich entsperren.</summary>

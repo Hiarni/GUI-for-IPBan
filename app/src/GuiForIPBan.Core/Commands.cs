@@ -47,9 +47,14 @@ public static class Commands
         return bits <= (parts[0].Contains(':') ? 128 : 32);
     }
 
-    /// <summary>Bereich von–bis (1.2.3.4-1.2.3.9), beide Enden aus derselben Familie.</summary>
-    public static bool IsRange(string text) =>
-        text.Split('-') is [var a, var b] && IsIp(a) && IsIp(b) && a.Contains(':') == b.Contains(':');
+    /// <summary>Bereich von–bis (1.2.3.4-1.2.3.9), beide Enden aus derselben Familie, das kleinere zuerst.</summary>
+    public static bool IsRange(string text)
+    {
+        if (text.Split('-') is not [var a, var b] || !IsIp(a) || !IsIp(b)) return false;
+        var from = Plain(IPAddress.Parse(a.Trim())).GetAddressBytes();
+        var to = Plain(IPAddress.Parse(b.Trim())).GetAddressBytes();
+        return from.Length == to.Length && from.AsSpan().SequenceCompareTo(to) <= 0;
+    }
 
     /// <summary>Was IPBan in Whitelist/Blacklist versteht: IP, Netz, Bereich, URL oder Rechnername.</summary>
     public static bool IsListEntry(string text)
