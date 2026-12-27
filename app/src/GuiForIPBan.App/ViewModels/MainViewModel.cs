@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GuiForIPBan.App.Services;
 using GuiForIPBan.Core;
 using Wpf.Ui.Controls;
 
@@ -318,7 +319,10 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private static void OpenUrl(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+    private void OpenUrl(string url)
+    {
+        if (!WebLink.Open(url, IsAdmin)) Show(L.T("Der Browser ließ sich nicht öffnen: ", "The browser could not be opened: ") + url, InfoBarSeverity.Warning);
+    }
 
     [RelayCommand]
     private void OpenFolder()

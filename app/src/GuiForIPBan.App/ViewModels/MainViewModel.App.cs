@@ -317,5 +317,5 @@ public sealed partial class MainViewModel
     }
 
     [RelayCommand]
-    private static void OpenProject() => OpenUrl("https://github.com/Hiarni/GUI-for-IPBan");
+    private void OpenProject() => OpenUrl("https://github.com/Hiarni/GUI-for-IPBan");
 }
