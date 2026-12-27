@@ -47,14 +47,19 @@ public static class Commands
         return bits <= (parts[0].Contains(':') ? 128 : 32);
     }
 
-    /// <summary>Was IPBan in Whitelist/Blacklist versteht: IP, Netz, URL oder Rechnername.</summary>
+    /// <summary>Bereich von–bis (1.2.3.4-1.2.3.9), beide Enden aus derselben Familie.</summary>
+    public static bool IsRange(string text) =>
+        text.Split('-') is [var a, var b] && IsIp(a) && IsIp(b) && a.Contains(':') == b.Contains(':');
+
+    /// <summary>Was IPBan in Whitelist/Blacklist versteht: IP, Netz, Bereich, URL oder Rechnername.</summary>
     public static bool IsListEntry(string text)
     {
         text = text.Trim();
         if (text.Length == 0 || text.Contains(',') || text.Contains('|')) return false;
-        if (IsIp(text) || IsCidr(text)) return true;
+        if (IsIp(text) || IsCidr(text) || IsRange(text)) return true;
         if (Uri.TryCreate(text, UriKind.Absolute, out var u) && u.Scheme is "http" or "https") return true;
-        return Uri.CheckHostName(text) == UriHostNameType.Dns && text.Contains('.');
+        // letzter Namensteil mit Buchstaben: sonst ginge eine vertippte IP (203.0.113.777) als Rechnername durch
+        return Uri.CheckHostName(text) == UriHostNameType.Dns && text.TrimEnd('.').Split('.') is [_, .., var tld] && tld.Any(char.IsAsciiLetter);
     }
 
     /// <summary>Private, Loopback- und Link-Local-Adressen; IPBan lässt sie ohne ProcessInternalIPAddresses in Ruhe.</summary>
@@ -68,28 +73,43 @@ public static class Commands
         return b[0] == 10 || (b[0] == 172 && b[1] >= 16 && b[1] <= 31) || (b[0] == 192 && b[1] == 168) || (b[0] == 169 && b[1] == 254) || (b[0] == 100 && b[1] >= 64 && b[1] <= 127);
     }
 
-    /// <summary>Liegt die IP in einem Eintrag der Liste (genaue IP oder Netz)? URLs und Namen kann nur der Dienst auflösen.</summary>
+    /// <summary>Nur die Adresse: IPBan erlaubt je Eintrag „adresse?zeit?notiz“ (früher mit |).</summary>
+    public static string WithoutNote(string entry) =>
+        entry.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? entry.Trim() : entry.Split('?', '|')[0].Trim();
+
+    private static IPAddress Plain(IPAddress ip) => ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip;
+
+    /// <summary>Liegt die IP in einem Eintrag der Liste (genaue IP, Netz oder Bereich)? URLs und Namen kann nur der Dienst auflösen.</summary>
     public static bool Covers(IEnumerable<string> entries, string ipText)
     {
         if (!IPAddress.TryParse(ipText, out var ip)) return false;
+        ip = Plain(ip);
         foreach (var e in entries)
         {
-            var t = e.Trim();
-            if (IPAddress.TryParse(t, out var other) && other.Equals(ip)) return true;
+            var t = WithoutNote(e);
+            if (IPAddress.TryParse(t, out var other) && Plain(other).Equals(ip)) return true;
             if (IsCidr(t) && InNet(ip, t)) return true;
+            if (IsRange(t) && InRange(ip, t)) return true;
         }
         return false;
     }
 
-    /// <summary>Trifft der Eintrag (IP oder Netz) eine der eigenen Adressen? Vergleicht Adressen, nicht Schreibweisen (IPv6).</summary>
+    /// <summary>Trifft der Eintrag (IP, Netz oder Bereich) eine der eigenen Adressen? Vergleicht Adressen, nicht Schreibweisen (IPv6).</summary>
     public static bool HitsOwn(string entry, IEnumerable<string> own) => own.Any(ip => ip.Length > 0 && Covers([entry], ip));
+
+    private static bool InRange(IPAddress ip, string range)
+    {
+        var ends = range.Split('-').Select(p => Plain(IPAddress.Parse(p.Trim()))).ToArray();
+        if (ends.Any(e => e.AddressFamily != ip.AddressFamily)) return false;
+        var a = ip.GetAddressBytes();
+        return a.AsSpan().SequenceCompareTo(ends[0].GetAddressBytes()) >= 0 && a.AsSpan().SequenceCompareTo(ends[1].GetAddressBytes()) <= 0;
+    }
 
     // eigener Vergleich statt IPNetwork.TryParse: das lehnt „192.168.1.5/24“ (Hostbits gesetzt) ab, IPBan nimmt es an
     private static bool InNet(IPAddress ip, string cidr)
     {
         var p = cidr.Split('/');
         var net = IPAddress.Parse(p[0]);
-        if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
         if (net.AddressFamily != ip.AddressFamily) return false;
         var a = ip.GetAddressBytes();
         var b = net.GetAddressBytes();

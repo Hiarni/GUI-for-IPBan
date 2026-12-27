@@ -8,15 +8,18 @@ namespace GuiForIPBan.App.ViewModels;
 
 public sealed record ListEntry(string Text)
 {
+    private string Address => Commands.WithoutNote(Text);
+
     public string Kind =>
-        Commands.IsIp(Text) ? "IP" :
-        Commands.IsCidr(Text) ? L.T("Netz", "Network") :
+        Commands.IsIp(Address) ? "IP" :
+        Commands.IsCidr(Address) ? L.T("Netz", "Network") :
+        Commands.IsRange(Address) ? L.T("Bereich", "Range") :
         Text.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? L.T("Liste (URL)", "List (URL)") :
         L.T("Name (DNS)", "Name (DNS)");
 
     public SymbolRegular Icon =>
-        Commands.IsIp(Text) ? SymbolRegular.Desktop24 :
-        Commands.IsCidr(Text) ? SymbolRegular.Organization24 :
+        Commands.IsIp(Address) ? SymbolRegular.Desktop24 :
+        Commands.IsCidr(Address) || Commands.IsRange(Address) ? SymbolRegular.Organization24 :
         Text.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? SymbolRegular.Link24 :
         SymbolRegular.Globe24;
 }
@@ -93,8 +96,8 @@ public sealed partial class MainViewModel
         var bad = parts.Where(p => !Commands.IsListEntry(p)).ToList();
         if (bad.Count > 0)
         {
-            Show(L.T($"Nicht erkannt: {string.Join(", ", bad)}. Erlaubt sind IP, Netz (1.2.3.0/24), http(s)-Adresse einer Liste oder Rechnername.",
-                     $"Not recognised: {string.Join(", ", bad)}. Allowed are IP, network (1.2.3.0/24), http(s) address of a list or host name."), InfoBarSeverity.Warning);
+            Show(L.T($"Nicht erkannt: {string.Join(", ", bad)}. Erlaubt sind IP, Netz (1.2.3.0/24), Bereich (1.2.3.4-1.2.3.9), http(s)-Adresse einer Liste oder Rechnername.",
+                     $"Not recognised: {string.Join(", ", bad)}. Allowed are IP, network (1.2.3.0/24), range (1.2.3.4-1.2.3.9), http(s) address of a list or host name."), InfoBarSeverity.Warning);
             return false;
         }
         if (key == "Blacklist")

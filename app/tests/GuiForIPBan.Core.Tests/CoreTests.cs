@@ -89,6 +89,31 @@ public sealed class CoreTests : IDisposable
         Assert.False(Commands.HitsOwn("203.0.113.50", ["", ""]));
     }
 
+    [Theory]
+    [InlineData("203.0.113.777", false)] // Tippfehler, kein Rechnername
+    [InlineData("1.2.3", false)]
+    [InlineData("203.0.113.1-203.0.113.99", true)]
+    [InlineData("2001:db8::1-2001:db8::9", true)]
+    [InlineData("203.0.113.1-2001:db8::9", false)]
+    [InlineData("203.0.113.1-203.0.113.777", false)]
+    [InlineData("mein-server.example.com", true)]
+    [InlineData("server.xn--p1ai", true)]
+    public void Typos_are_no_host_names_and_ranges_are_known(string text, bool ok) => Assert.Equal(ok, Commands.IsListEntry(text));
+
+    [Fact]
+    public void Covers_ranges_mapped_addresses_and_notes()
+    {
+        Assert.True(Commands.HitsOwn("203.0.113.1-203.0.113.99", ["203.0.113.50"]));
+        Assert.False(Commands.HitsOwn("203.0.113.1-203.0.113.49", ["203.0.113.50"]));
+        Assert.True(Commands.HitsOwn("2001:db8::1-2001:db8::ff", ["2001:db8::a"]));
+        // dieselbe Adresse, als IPv6 geschrieben
+        Assert.True(Commands.HitsOwn("::ffff:203.0.113.50", ["203.0.113.50"]));
+        Assert.True(Commands.Covers(["203.0.113.50"], "::ffff:203.0.113.50"));
+        // IPBan erlaubt je Eintrag „adresse?zeit?notiz“
+        Assert.True(Commands.Covers(["203.0.113.50?2026-01-01T00:00:00Z?Büro"], "203.0.113.50"));
+        Assert.True(Commands.Covers(["203.0.113.0/24?2026-01-01T00:00:00Z?Büro"], "203.0.113.50"));
+    }
+
     [Fact]
     public void Ban_file_has_only_valid_ips_and_no_tmp_left()
     {
@@ -229,6 +254,17 @@ public sealed class CoreTests : IDisposable
 
     /// <summary>Läuft der Dienst länger als der Zeitraum, stehen Start und eigene IP nur in einem älteren Archiv.</summary>
     [Fact]
+    public void User_names_with_commas_do_not_hide_an_attack()
+    {
+        var f = LogParser.Parse("2026-12-18 10:00:01.1234|WARN|IPBan|Login failure: 45.1.2.3, a,b, RDP, 3, , reason: x")!;
+        Assert.Equal((LogKind.Failure, "a,b", "RDP", 3), (f.Kind, f.User, f.Source, f.Count));
+        var b = LogParser.Parse("2026-12-18 10:00:02.0000|WARN|IPBan|Banning ip address: 45.1.2.3, user name: a, b, config blacklisted: False, count: 5, extra info: , duration: 1.00:00:00")!;
+        Assert.Equal((LogKind.Ban, "a, b"), (b.Kind, b.User));
+        var s = LogParser.Parse("2026-12-18 10:00:03.0000|WARN|IPBan|Login succeeded, address: 45.1.2.3, user name: a, b, source: RDP")!;
+        Assert.Equal((LogKind.Success, "a, b", "RDP"), (s.Kind, s.User, s.Source));
+    }
+
+    [Fact]
     public void Own_ip_comes_from_an_older_archive_and_events_only_from_the_period()
     {
         var old = Path.Combine(_dir, "logfile1.txt");
@@ -282,7 +318,11 @@ public sealed class CoreTests : IDisposable
                 """;
             cmd.ExecuteNonQuery();
         }
+        SqliteConnection.ClearAllPools();
         var rows = BanDb.Read(db);
+        // nach dem Lesen bleibt die Datei nicht offen: umbenennen muss gehen
+        File.Move(db, db + "2");
+        File.Move(db + "2", db);
         Assert.Equal(2, rows.Count);
         var banned = rows.Single(r => r.Ip == "1.2.3.4");
         Assert.True(banned.IsBanned);
