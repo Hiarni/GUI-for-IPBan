@@ -36,7 +36,13 @@ public sealed partial class MainViewModel
 
     private void LoadSources()
     {
-        if (Config is null) return;
+        if (Config is null)
+        {
+            Sources = [];
+            SourcesSummary = "";
+            FilterSources();
+            return;
+        }
         var failures = _stats.Events.Where(e => e.Kind == LogKind.Failure)
             .GroupBy(e => e.Source, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
         var rows = new List<SourceRow>();

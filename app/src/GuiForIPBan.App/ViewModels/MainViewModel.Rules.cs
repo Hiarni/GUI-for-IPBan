@@ -123,7 +123,8 @@ public sealed partial class RuleField : ObservableObject
         _loading = true;
         Original = value;
         Text = value;
-        if (Dur is not null && Core.Duration.TryParse(value, out var t)) Dur.Set(t);
+        // auch ohne gültigen Wert setzen, sonst bliebe die Zeit des vorigen IPBan-Ordners stehen
+        Dur?.Set(Core.Duration.TryParse(value, out var t) ? t : TimeSpan.FromDays(1));
         _loading = false;
         OnPropertyChanged(nameof(IsChanged));
     }
@@ -284,5 +285,10 @@ public sealed partial class MainViewModel
     }
 
     [RelayCommand]
-    private void DiscardRules() => LoadRules(force: true);
+    private void DiscardRules()
+    {
+        // ohne lesbare Config gibt es nichts zu laden; leeren, sonst ließe sich auch der Ordner nicht mehr wechseln
+        if (Config is null) ClearRules();
+        else LoadRules(force: true);
+    }
 }
