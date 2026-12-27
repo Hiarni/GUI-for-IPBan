@@ -82,6 +82,11 @@ jobs:
           # Portabel heißt eine einzige EXE: liegt etwas daneben, fehlte es in der ZIP und die Fassung startete nicht.
           $extra = @(Get-ChildItem 'publish' -Recurse -File | Where-Object Name -ne 'GuiForIPBan.exe')
           if ($extra.Count -gt 0) { throw "Neben der portablen EXE liegt noch: $($extra.Name -join ', ')" }
+          # Das portable Update vergleicht die Produktversion der EXE: passt sie nicht, lehnt es jede neue Fassung ab.
+          [xml]$proj = Get-Content 'app/src/GuiForIPBan.App/GuiForIPBan.App.csproj' -Raw -Encoding utf8
+          $want = @($proj.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ }) | Select-Object -First 1
+          $have = (Get-Item 'publish\GuiForIPBan.exe').VersionInfo.ProductVersion
+          if ($have -ne $want) { throw "Produktversion der EXE ist '$have', erwartet '$want'" }
           Copy-Item 'LICENSE' 'publish\LICENSE.txt'
           # Ohne Autostart ist das Entpacken in den Temp-Ordner unbedenklich.
           Compress-Archive -Path 'publish\GuiForIPBan.exe', 'publish\LICENSE.txt' -DestinationPath 'GUI-for-IPBan.zip' -CompressionLevel Optimal

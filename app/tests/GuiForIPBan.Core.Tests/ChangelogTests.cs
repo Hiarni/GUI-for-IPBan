@@ -49,6 +49,8 @@ public class ChangelogTests
         Assert.NotNull(dir);
         var csproj = File.ReadAllText(Path.Combine(dir.FullName, "src", "GuiForIPBan.App", "GuiForIPBan.App.csproj"));
         Assert.Contains($"<Version>{e[0].Version}</Version>", csproj);
+        // eine eigene InformationalVersion bliebe beim Hochzählen stehen: das portable Update lehnt so eine EXE ab
+        Assert.DoesNotContain("<InformationalVersion>", csproj);
     }
 
     [Fact]
