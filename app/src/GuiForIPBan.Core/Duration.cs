@@ -13,6 +13,7 @@ public static class Duration
         var n = new int[4];
         for (var i = 0; i < 4; i++)
             if (!int.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out n[i])) return false;
+        if (n[0] > 10675198) return false; // mehr fasst TimeSpan nicht
         if (n[1] > 23 || n[2] > 59 || n[3] > 59) return false;
         value = new TimeSpan(n[0], n[1], n[2], n[3]);
         return true;

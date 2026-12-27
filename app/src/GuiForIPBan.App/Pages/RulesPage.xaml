@@ -12,8 +12,9 @@
     <Page.Resources>
         <Style x:Key="Count" TargetType="ui:NumberBox" BasedOn="{StaticResource {x:Type ui:NumberBox}}">
             <Setter Property="Width" Value="140" />
-            <Setter Property="Minimum" Value="1" />
-            <Setter Property="Maximum" Value="100000" />
+            <!-- weit gefasst: das Feld schriebe einen Wert außerhalb der Grenzen beim Laden um; die Regeln prüft ValidateRules -->
+            <Setter Property="Minimum" Value="0" />
+            <Setter Property="Maximum" Value="2147483647" />
             <Setter Property="MaxDecimalPlaces" Value="0" />
             <Setter Property="ClearButtonEnabled" Value="False" />
         </Style>

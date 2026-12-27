@@ -243,13 +243,13 @@ public sealed partial class MainViewModel
     private string? ValidateRules()
     {
         if (Attempts.Number is not ( >= 1)) return L.T("Fehlversuche bis zur Sperre: mindestens 1.", "Failed logins before ban: at least 1.");
+        if (Tiers.Any(t => !t.IsForever && (t.Amount is not > 0))) return L.T("Sperrdauer: bitte eine Zahl über 0 eingeben.", "Ban duration: please enter a number above 0.");
         var tiers = Tiers.Select(t => t.Value).ToList();
         for (var i = 0; i < tiers.Count; i++)
         {
             if (tiers[i] == TimeSpan.Zero && i < tiers.Count - 1) return L.T("„Dauerhaft“ geht nur als letzte Stufe.", "“Permanent” only works as the last level.");
             if (i > 0 && tiers[i] != TimeSpan.Zero && tiers[i] <= tiers[i - 1]) return L.T("Jede Sperrstufe muss länger sein als die davor.", "Every ban level must be longer than the one before.");
         }
-        if (Tiers.Any(t => !t.IsForever && (t.Amount is not > 0))) return L.T("Sperrdauer: bitte eine Zahl über 0 eingeben.", "Ban duration: please enter a number above 0.");
         if (!Expire.Dur!.IsValid) return L.T("Fehlversuche vergessen: bitte eine Zahl über 0 eingeben oder „dauerhaft“ wählen.", "Forget failed logins: please enter a number above 0 or choose “permanent”.");
         if (!MinGap.Dur!.IsValid) return L.T("Mindestabstand: bitte eine Zahl eingeben (0 = kein Abstand).", "Minimum gap: please enter a number (0 = no gap).");
         if (Cycle.Dur!.Value < TimeSpan.FromSeconds(1)) return L.T("Durchlauf: mindestens 1 Sekunde.", "Cycle: at least 1 second.");

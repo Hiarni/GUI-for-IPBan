@@ -35,6 +35,7 @@ public sealed class CoreTests : IDisposable
     [InlineData("00:24:00:00")]
     [InlineData("00:00:60:00")]
     [InlineData("-1:00:00:00")]
+    [InlineData("99999999:00:00:00")]
     public void Duration_rejects_bad_text(string text) => Assert.False(Duration.TryParse(text, out _));
 
     [Fact]
