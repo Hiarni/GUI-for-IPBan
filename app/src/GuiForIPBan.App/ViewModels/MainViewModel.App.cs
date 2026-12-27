@@ -209,8 +209,6 @@ public sealed partial class MainViewModel
     {
         if (UpdateBusy) return;
         UpdateBusy = true;
-        Settings.LastUpdateCheck = DateTime.Now;
-        SaveSettings();
         UpdateText = L.T("Suche nach Updates …", "Checking for updates …");
         UpdateBadge = "";
         UpdateTone = "Neutral";
@@ -218,6 +216,9 @@ public sealed partial class MainViewModel
         {
             using var http = AppUpdate.CreateClient();
             var r = await AppUpdate.CheckAsync(http);
+            // erst nach Erfolg: ohne Netz beim Anmelden soll der nächste Stundentakt es wieder versuchen
+            Settings.LastUpdateCheck = DateTime.Now;
+            SaveSettings();
             _release = r is not null && r.Version > AppUpdate.Norm(new Version(App.VersionText)) ? r : null;
             UpdateReady = _release is not null;
             if (_release is null)
