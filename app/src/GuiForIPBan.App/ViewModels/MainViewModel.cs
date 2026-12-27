@@ -93,12 +93,15 @@ public sealed partial class MainViewModel : ObservableObject
         _refreshing = true;
         try
         {
-            await RefreshOnceAsync(full);
-            while (_again)
+            var discarded = 0;
+            while (true)
             {
-                full = _againFull;
                 _again = _againFull = false;
-                await RefreshOnceAsync(full);
+                // höchstens dreimal nacheinander verwerfen, damit die Anzeige auch bei Dauerbetrieb ankommt
+                var applied = await RefreshOnceAsync(full, mayDiscard: discarded < 3);
+                if (!_again) break;
+                discarded = applied ? 0 : discarded + 1;
+                full = _againFull || (full && !applied);
             }
         }
         finally
@@ -107,7 +110,8 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    private async Task RefreshOnceAsync(bool full)
+    /// <summary>false: verworfen, weil sich während des Lesens etwas geändert hat.</summary>
+    private async Task<bool> RefreshOnceAsync(bool full, bool mayDiscard)
     {
         try
         {
@@ -115,8 +119,9 @@ public sealed partial class MainViewModel : ObservableObject
             var install = Install;
             var days = Settings.StatsDays;
             var snap = await Task.Run(() => Snapshot.Take(install, full, days));
-            // Ordner oder Zeitraum inzwischen gewechselt: verwerfen, die nächste Runde ist schon vorgemerkt
-            if (_again && (install != Install || days != Settings.StatsDays)) return;
+            // Inzwischen gespeichert, gesperrt, angehalten oder den Ordner gewechselt: der gelesene Stand ist womöglich älter
+            // und setzte Formular, Vormerkungen und Dienstzustand zurück. Die nächste Runde ist schon vorgemerkt.
+            if (_again && (mayDiscard || install != Install || days != Settings.StatsDays)) return false;
             ServiceState = snap.State;
             if (snap.Entries is not null) _entries = snap.Entries;
             DbError = snap.DbError;
@@ -149,6 +154,7 @@ public sealed partial class MainViewModel : ObservableObject
             Show(L.T("Einlesen fehlgeschlagen: ", "Reading failed: ") + ex.Message, InfoBarSeverity.Error);
             App.LogError(ex);
         }
+        return true;
     }
 
     [ObservableProperty] private DateTime _lastRefresh;
