@@ -20,7 +20,7 @@ public static class WebLink
             else Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true });
             return true;
         }
-        catch (Exception ex) when (ex is Win32Exception or System.Runtime.InteropServices.COMException or InvalidOperationException
+        catch (Exception ex) when (ex is Win32Exception or System.Runtime.InteropServices.COMException or InvalidOperationException or UnauthorizedAccessException
             or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException)
         {
             App.LogError(ex);
