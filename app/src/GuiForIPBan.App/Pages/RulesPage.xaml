@@ -151,7 +151,7 @@
                             <c:SettingCard Wide="True" Header="{l:T 'IPThreat-API-Schlüssel', 'IPThreat API key'}" Description="{l:T 'Optional: meldet Angriffe an ipthreat.net, eine freie Gemeinschaftsliste bösartiger Adressen. Schlüssel gibt es kostenlos dort.', 'Optional: reports attacks to ipthreat.net, a free community list of malicious addresses. Keys are free there.'}" Icon="Key24">
                                 <DockPanel>
                                     <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Command="{Binding OpenUrlCommand}" CommandParameter="https://ipthreat.net/integrations/ipban" Content="ipthreat.net" Icon="{ui:SymbolIcon Open24}" />
-                                    <ui:PasswordBox Password="{Binding IpThreatKey.Text, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{l:T 'leer = aus', 'empty = off'}" />
+                                    <ui:PasswordBox Password="{Binding IpThreatKey.Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{l:T 'leer = aus', 'empty = off'}" />
                                 </DockPanel>
                             </c:SettingCard>
                         </c:SettingGroup>
