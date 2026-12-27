@@ -312,5 +312,7 @@ public sealed partial class MainViewModel
         Startup = Install.Startup();
         OnPropertyChanged(nameof(StartupValue));
         BuildChecks();
+        // verwirft eine laufende Runde, die noch die alte Startart gelesen hat
+        await RefreshAsync();
     }
 }
