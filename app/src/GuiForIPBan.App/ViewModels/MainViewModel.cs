@@ -31,6 +31,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(5) };
     private DateTime _lastStats = DateTime.MinValue;
     private bool _refreshing;
+    private bool _again, _againFull;
 
     public event Action<Type>? Navigate;
 
@@ -44,7 +45,7 @@ public sealed partial class MainViewModel : ObservableObject
             _noticeTimer.Stop();
             NoticeOpen = false;
         };
-        _timer.Tick += async (_, _) => await RefreshAsync(full: false);
+        _timer.Tick += async (_, _) => { if (!_refreshing) await RefreshAsync(full: false); };
         InitAddresses();
         InitLog();
         InitSettings();
@@ -81,14 +82,40 @@ public sealed partial class MainViewModel : ObservableObject
 
     public async Task RefreshAsync(bool full = true)
     {
-        if (_refreshing) return;
+        if (_refreshing)
+        {
+            // die laufende Runde hat womöglich schon den alten Stand gelesen: danach noch einmal
+            _again = true;
+            _againFull |= full;
+            return;
+        }
         _refreshing = true;
+        try
+        {
+            await RefreshOnceAsync(full);
+            while (_again)
+            {
+                full = _againFull;
+                _again = _againFull = false;
+                await RefreshOnceAsync(full);
+            }
+        }
+        finally
+        {
+            _refreshing = false;
+        }
+    }
+
+    private async Task RefreshOnceAsync(bool full)
+    {
         try
         {
             full |= DateTime.Now - _lastStats > TimeSpan.FromMinutes(1);
             var install = Install;
             var days = Settings.StatsDays;
             var snap = await Task.Run(() => Snapshot.Take(install, full, days));
+            // Ordner oder Zeitraum inzwischen gewechselt: verwerfen, die nächste Runde ist schon vorgemerkt
+            if (_again && (install != Install || days != Settings.StatsDays)) return;
             ServiceState = snap.State;
             if (snap.Entries is not null) _entries = snap.Entries;
             DbError = snap.DbError;
@@ -97,6 +124,7 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 _lastStats = DateTime.Now;
                 if (snap.Config is not null) Config = snap.Config;
+                _readyPlaces = snap.ReadyPlaces;
                 ConfigError = snap.ConfigError;
                 if (snap.Stats is not null)
                 {
@@ -120,10 +148,6 @@ public sealed partial class MainViewModel : ObservableObject
             Show(L.T("Einlesen fehlgeschlagen: ", "Reading failed: ") + ex.Message, InfoBarSeverity.Error);
             App.LogError(ex);
         }
-        finally
-        {
-            _refreshing = false;
-        }
     }
 
     [ObservableProperty] private DateTime _lastRefresh;
@@ -139,6 +163,7 @@ public sealed partial class MainViewModel : ObservableObject
         public string DbError = "";
         public int Pending;
         public IpbanConfig? Config;
+        public HashSet<string> ReadyPlaces = [];
         public string ConfigError = "";
         public LogStats? Stats;
         public StartMode Startup;
@@ -156,7 +181,11 @@ public sealed partial class MainViewModel : ObservableObject
             if (!full) return s;
             if (install.Exists)
             {
-                try { s.Config = IpbanConfig.Load(install.ConfigFile, install.OverrideFile); }
+                try
+                {
+                    s.Config = IpbanConfig.Load(install.ConfigFile, install.OverrideFile);
+                    s.ReadyPlaces = FindReadyPlaces(s.Config);
+                }
                 catch (Exception ex) when (ex is System.Xml.XmlException or IOException or UnauthorizedAccessException or InvalidDataException)
                 {
                     s.ConfigError = ex.Message;

@@ -19,6 +19,21 @@ public sealed partial class MainViewModel
 
     partial void OnShowAllSourcesChanged(bool value) => FilterSources();
 
+    private HashSet<string> _readyPlaces = [];
+
+    private static IEnumerable<string> FilePlaces(IEnumerable<WatchRule> rules) =>
+        rules.Where(r => !r.EventLog).SelectMany(r => r.Where.Split('\n')).Where(w => w.Length > 0 && !w.StartsWith('/')).Distinct(StringComparer.OrdinalIgnoreCase);
+
+    private static IEnumerable<string> EventPlaces(IEnumerable<WatchRule> rules) =>
+        rules.Where(r => r.EventLog).Select(r => r.Where).Where(w => w.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Protokolle und Logordner, die es auf diesem PC gibt. Im Hintergrund: ein Netzpfad kann lange nicht antworten.</summary>
+    private static HashSet<string> FindReadyPlaces(IpbanConfig config)
+    {
+        var win = config.Rules.Where(IpbanConfig.ForWindows).ToList();
+        return EventPlaces(win).Where(ChannelExists).Concat(FilePlaces(win).Where(IpbanConfig.LogFolderExists)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
+
     private void LoadSources()
     {
         if (Config is null) return;
@@ -29,10 +44,10 @@ public sealed partial class MainViewModel
         {
             var rules = g.ToList();
             var win = rules.Where(IpbanConfig.ForWindows).ToList();
-            var events = win.Where(r => r.EventLog).Select(r => r.Where).Where(w => w.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-            var files = win.Where(r => !r.EventLog).SelectMany(r => r.Where.Split('\n')).Where(w => w.Length > 0 && !w.StartsWith('/')).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-            var readyEvents = events.Where(ChannelExists).ToList();
-            var readyFiles = files.Where(IpbanConfig.LogFolderExists).ToList();
+            var events = EventPlaces(win).ToList();
+            var files = FilePlaces(win).ToList();
+            var readyEvents = events.Where(_readyPlaces.Contains).ToList();
+            var readyFiles = files.Where(_readyPlaces.Contains).ToList();
             var count = failures.GetValueOrDefault(g.Key);
             string state, tone;
             bool ready;
