@@ -196,6 +196,16 @@ public sealed partial class MainViewModel
         Recount();
     }
 
+    private void ClearRules()
+    {
+        foreach (var f in Fields) f.Load("");
+        _tiersLoading = true;
+        Tiers.Clear();
+        _tiersLoading = false;
+        ChangedCount = 0;
+        RulesError = "";
+    }
+
     private bool _tiersLoading;
 
     private void SyncTiers()

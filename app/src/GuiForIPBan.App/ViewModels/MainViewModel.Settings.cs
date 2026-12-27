@@ -77,6 +77,7 @@ public sealed partial class MainViewModel
     [RelayCommand]
     private async Task PickFolder()
     {
+        if (!RulesSaved()) return;
         var dlg = new Microsoft.Win32.OpenFolderDialog { Title = L.T("IPBan-Ordner wählen (mit ipban.config)", "Choose the IPBan folder (with ipban.config)") };
         if (Directory.Exists(Install.Folder)) dlg.InitialDirectory = Install.Folder;
         if (dlg.ShowDialog() != true) return;
@@ -87,19 +88,36 @@ public sealed partial class MainViewModel
         }
         Settings.IpbanFolder = dlg.FolderName;
         SaveSettings();
-        Install = Install.Find(Settings.IpbanFolder);
-        Rows.Clear();
+        UseFolder(Install.Find(Settings.IpbanFolder));
         await RefreshAsync();
     }
 
     [RelayCommand]
     private async Task AutoFolder()
     {
+        if (!RulesSaved()) return;
         Settings.IpbanFolder = "";
         SaveSettings();
-        Install = Install.Find();
-        Rows.Clear();
+        UseFolder(Install.Find());
         await RefreshAsync();
+    }
+
+    /// <summary>Offene Änderungen gehören zum bisherigen Ordner und dürfen nicht in die Config des neuen geraten.</summary>
+    private bool RulesSaved()
+    {
+        if (!HasChanges) return true;
+        Show(L.T("Unter „Regeln“ gibt es ungespeicherte Änderungen. Bitte zuerst speichern oder verwerfen.", "There are unsaved changes under “Rules”. Please save or discard them first."), InfoBarSeverity.Warning);
+        return false;
+    }
+
+    /// <summary>Alles vom alten Ordner leeren: ist im neuen etwas nicht lesbar, bliebe es sonst stehen.</summary>
+    private void UseFolder(Install install)
+    {
+        Install = install;
+        Config = null;
+        _entries = [];
+        Rows.Clear();
+        ClearRules();
     }
 
     [RelayCommand]
