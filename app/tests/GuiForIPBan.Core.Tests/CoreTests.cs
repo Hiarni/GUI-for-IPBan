@@ -208,6 +208,37 @@ public sealed class CoreTests : IDisposable
     }
 
     [Fact]
+    public void Config_save_leaves_a_broken_override_file_alone()
+    {
+        var b = Path.Combine(_dir, "ipban.config");
+        var o = Path.Combine(_dir, "ipban.override.config");
+        File.WriteAllText(b, BaseXml);
+        File.WriteAllText(o, OverrideXml);
+        var c = IpbanConfig.Load(b, o);
+        File.WriteAllText(o, "<configuration><appSettings>");
+        File.WriteAllText(o + ".bak", OverrideXml);
+
+        Assert.Throws<System.Xml.XmlException>(() => c.Save(new Dictionary<string, string> { ["FailedLoginAttemptsBeforeBan"] = "9" }));
+
+        Assert.Equal("<configuration><appSettings>", File.ReadAllText(o));
+        Assert.Equal(OverrideXml, File.ReadAllText(o + ".bak"));
+    }
+
+    [Fact]
+    public void Settings_come_from_the_backup_when_the_file_is_broken()
+    {
+        var store = new SettingsStore(_dir);
+        Assert.True(store.TrySave(new AppSettings { StatsDays = 30, KnownPublicIp = "203.0.113.7" }));
+        Assert.True(store.TrySave(new AppSettings { StatsDays = 7, KnownPublicIp = "203.0.113.7" }));
+        Assert.Equal(7, store.Load().StatsDays);
+
+        File.WriteAllText(Path.Combine(_dir, "settings.json"), "{ \"StatsDays\": ");
+
+        Assert.Equal(30, store.Load().StatsDays);
+        Assert.Equal("203.0.113.7", store.Load().KnownPublicIp);
+    }
+
+    [Fact]
     public void Config_save_creates_missing_override_file()
     {
         var b = Path.Combine(_dir, "ipban.config");
