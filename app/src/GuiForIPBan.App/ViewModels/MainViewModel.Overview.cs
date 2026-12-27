@@ -94,7 +94,12 @@ public sealed partial class MainViewModel
         SinceText = _stats.ServiceStarted is { } t && IsRunning
             ? L.T($"läuft seit {t:g}", $"running since {t:g}")
             : "";
-        if (!full) return;
+        if (!full)
+        {
+            // die Prüfliste darf dem Kopfbereich nicht bis zur nächsten vollen Runde widersprechen
+            if (_checkedState != (ServiceState, DbError)) BuildChecks();
+            return;
+        }
 
         OnPropertyChanged(nameof(RangeText));
         var events = _stats.Events;
@@ -189,8 +194,11 @@ public sealed partial class MainViewModel
         return groups.Select(g => new TopRow(g.Key, g.n, (double)g.n / max)).ToList();
     }
 
+    private (ServiceState, string) _checkedState;
+
     private void BuildChecks()
     {
+        _checkedState = (ServiceState, DbError);
         var list = new List<CheckRow>();
         switch (ServiceState)
         {
