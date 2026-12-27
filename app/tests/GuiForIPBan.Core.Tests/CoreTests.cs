@@ -254,6 +254,32 @@ public sealed class CoreTests : IDisposable
 
     /// <summary>Läuft der Dienst länger als der Zeitraum, stehen Start und eigene IP nur in einem älteren Archiv.</summary>
     [Fact]
+    public void Log_window_moves_on_instead_of_being_rebuilt()
+    {
+        var all = Enumerable.Range(0, 20).Select(i => LogParser.Parse($"2026-12-18 10:00:{i:00}.0000|INFO|IPBan|Zeile {i}")!).ToList();
+        Assert.Equal(0, LogParser.Scrolled(all[..10], all[..10]));
+        Assert.Equal(0, LogParser.Scrolled(all[..10], all[..12]));
+        // Fenster voll: vorn fällt weg, was hinten dazukommt
+        Assert.Equal(1, LogParser.Scrolled(all[..10], all[1..11]));
+        Assert.Equal(9, LogParser.Scrolled(all[..10], all[9..19]));
+        Assert.Equal(-1, LogParser.Scrolled(all[..10], all[10..20]));
+        Assert.Equal(-1, LogParser.Scrolled([], all));
+        Assert.Equal(-1, LogParser.Scrolled(all, []));
+    }
+
+    [Fact]
+    public void Log_masks_are_checked_against_the_folder_before_the_wildcard()
+    {
+        var logs = Directory.CreateDirectory(Path.Combine(_dir, "Logs")).FullName;
+        Assert.True(IpbanConfig.LogFolderExists(logs + "/app*.log"));
+        Assert.True(IpbanConfig.LogFolderExists(logs + "\\*.log"));
+        Assert.True(IpbanConfig.LogFolderExists(logs + "/**/*.log"));
+        Assert.True(IpbanConfig.LogFolderExists(logs + "/server.log"));
+        Assert.False(IpbanConfig.LogFolderExists(_dir + "/fehlt/app*.log"));
+        Assert.False(IpbanConfig.LogFolderExists("/var/log/auth*.log"));
+    }
+
+    [Fact]
     public void User_names_with_commas_do_not_hide_an_attack()
     {
         var f = LogParser.Parse("2026-12-18 10:00:01.1234|WARN|IPBan|Login failure: 45.1.2.3, a,b, RDP, 3, , reason: x")!;

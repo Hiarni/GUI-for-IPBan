@@ -63,6 +63,45 @@ public class UpdateTests
         Assert.False(File.Exists(Path.Combine(Path.GetTempPath(), "x.exe.new")));
     }
 
+    /// <summary>Liefert einen Block und bleibt dann stehen, wie eine still abgerissene Verbindung.</summary>
+    private sealed class StallingServer : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
+            Task.FromResult(new HttpResponseMessage { Content = new StreamContent(new StallingStream()) });
+
+        private sealed class StallingStream : MemoryStream
+        {
+            private bool _sent;
+
+            public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default)
+            {
+                if (_sent) await Task.Delay(Timeout.Infinite, ct);
+                _sent = true;
+                return 100;
+            }
+        }
+    }
+
+    [Fact]
+    public async Task A_stalled_download_ends_with_an_error_and_leaves_nothing()
+    {
+        var dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "gfi-stall-" + Guid.NewGuid().ToString("N")[..8])).FullName;
+        var limit = AppUpdate.StallLimit;
+        try
+        {
+            AppUpdate.StallLimit = TimeSpan.FromMilliseconds(200);
+            using var http = new HttpClient(new StallingServer());
+            var release = new AppRelease(new Version(1, 1, 0), new Uri("https://example.invalid/x.zip"), Sha, Signed: true);
+            await Assert.ThrowsAsync<IOException>(() => AppUpdate.PrepareAsync(http, release, Path.Combine(dir, AppUpdate.ExeName)).WaitAsync(TimeSpan.FromSeconds(20)));
+            Assert.Empty(Directory.GetFiles(dir));
+        }
+        finally
+        {
+            AppUpdate.StallLimit = limit;
+            Directory.Delete(dir, true);
+        }
+    }
+
     [Fact]
     public void Built_in_key_is_a_valid_P256_key()
     {

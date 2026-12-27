@@ -138,6 +138,9 @@ public static partial class AppUpdate
             WorkingDirectory = Path.GetDirectoryName(setup)!,
         });
 
+    /// <summary>So lange darf der Download ohne neue Daten stehen (HttpClient.Timeout gilt nur bis zu den Kopfzeilen).</summary>
+    internal static TimeSpan StallLimit { get; set; } = TimeSpan.FromSeconds(60);
+
     /// <summary>Lädt <paramref name="url"/> nach <paramref name="file"/> und prüft die SHA-256 von GitHub; ohne Prüfsumme kein Update.</summary>
     private static async Task DownloadAsync(HttpClient http, Uri url, string file, string? expected, IProgress<double>? progress, CancellationToken ct)
     {
@@ -149,9 +152,17 @@ public static partial class AppUpdate
             await using var dst = File.Create(file);
             var buf = new byte[81920];
             long got = 0;
-            int n;
-            while ((n = await src.ReadAsync(buf, ct).ConfigureAwait(false)) > 0)
+            using var stall = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            while (true)
             {
+                stall.CancelAfter(StallLimit);
+                int n;
+                try { n = await src.ReadAsync(buf, stall.Token).ConfigureAwait(false); }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                {
+                    throw new IOException(L.T("Die Verbindung ist abgerissen. Es wurde nichts geändert.", "The connection was lost. Nothing was changed."));
+                }
+                if (n == 0) break;
                 await dst.WriteAsync(buf.AsMemory(0, n), ct).ConfigureAwait(false);
                 got += n;
                 if (total > 0) progress?.Report(0.9 * got / total);
