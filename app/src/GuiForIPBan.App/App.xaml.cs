@@ -19,6 +19,7 @@ public partial class App : Application
 
     private SingleInstance? _single;
     private bool _skipSave;
+    private bool _started;
     private Tray? _tray;
     private readonly System.Windows.Threading.DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromHours(1) };
 
@@ -35,8 +36,16 @@ public partial class App : Application
         {
             ex.Handled = true;
             LogError(ex.Exception);
+            if (!_started)
+            {
+                // Start abgebrochen: ohne Fenster und Symbol bliebe sonst ein unsichtbarer Prozess übrig
+                System.Windows.MessageBox.Show(L.T("GUI für IPBan konnte nicht starten: ", "GUI for IPBan could not start: ") + ex.Exception.Message, L.T("GUI für IPBan", "GUI for IPBan"));
+                _skipSave = true;
+                ReallyClosing = true;
+                Shutdown(1);
+                return;
+            }
             Vm?.Show(L.T("Unerwarteter Fehler: ", "Unexpected error: ") + ex.Exception.Message, Wpf.Ui.Controls.InfoBarSeverity.Error);
-            if (Vm is null) System.Windows.MessageBox.Show(ex.Exception.Message, L.T("GUI für IPBan", "GUI for IPBan"));
         };
         TaskScheduler.UnobservedTaskException += (_, ex) => ex.SetObserved();
 
@@ -124,6 +133,7 @@ public partial class App : Application
         }
         // Abmelden, Neustart oder das Setup beim Update: wirklich beenden statt in den Infobereich
         SessionEnding += (_, _) => ReallyClosing = true;
+        _started = true;
         var vorschau = Array.IndexOf(args, "--vorschau");
         if (vorschau >= 0 && vorschau + 1 < args.Length)
         {
