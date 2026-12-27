@@ -32,7 +32,7 @@ public sealed partial class MainViewModel
             var events = win.Where(r => r.EventLog).Select(r => r.Where).Where(w => w.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             var files = win.Where(r => !r.EventLog).SelectMany(r => r.Where.Split('\n')).Where(w => w.Length > 0 && !w.StartsWith('/')).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             var readyEvents = events.Where(ChannelExists).ToList();
-            var readyFiles = files.Where(FolderExists).ToList();
+            var readyFiles = files.Where(IpbanConfig.LogFolderExists).ToList();
             var count = failures.GetValueOrDefault(g.Key);
             string state, tone;
             bool ready;
@@ -74,15 +74,5 @@ public sealed partial class MainViewModel
         {
             return true;
         }
-    }
-
-    /// <summary>Gibt es den Ordner vor dem ersten Platzhalter (C:/Program Files/Tomcat/logs/**/*.log → …/logs)?</summary>
-    private static bool FolderExists(string mask)
-    {
-        if (mask.StartsWith('/')) return false;
-        var cut = mask.IndexOfAny(['*', '?', '{']);
-        var path = cut < 0 ? mask : mask[..cut];
-        var dir = cut < 0 && File.Exists(path) ? path : Path.GetDirectoryName(path.TrimEnd('/', '\\') + "/");
-        return dir is { Length: > 0 } && (Directory.Exists(dir) || File.Exists(path));
     }
 }

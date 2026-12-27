@@ -151,6 +151,16 @@ public sealed class IpbanConfig
         File.Move(tmp, file, overwrite: true);
     }
 
+    /// <summary>Gibt es den Ordner vor dem ersten Platzhalter (C:/Tomcat/logs/**/*.log und C:/Tomcat/logs/app*.log → C:/Tomcat/logs)?</summary>
+    public static bool LogFolderExists(string mask)
+    {
+        if (mask.StartsWith('/')) return false;
+        var cut = mask.IndexOfAny(['*', '?', '{']);
+        if (cut < 0) return File.Exists(mask) || Directory.Exists(mask) || Directory.Exists(Path.GetDirectoryName(mask));
+        var end = mask.LastIndexOfAny(['/', '\\'], cut);
+        return end > 0 && Directory.Exists(mask[..(end + 1)]);
+    }
+
     /// <summary>Gilt die Plattform-Angabe (PlatformRegex/Platform) einer Regel für Windows? Leer = überall.</summary>
     public static bool ForWindows(WatchRule r)
     {
