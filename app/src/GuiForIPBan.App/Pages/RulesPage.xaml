@@ -19,7 +19,7 @@
         </Style>
         <DataTemplate DataType="{x:Type vm:DurationEdit}">
             <StackPanel Orientation="Horizontal">
-                <ui:NumberBox Width="132" Margin="0,0,8,0" ClearButtonEnabled="False" MaxDecimalPlaces="0" Maximum="9999" Minimum="1" Value="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" Visibility="{Binding IsForever, Converter={StaticResource NotVis}}" />
+                <ui:NumberBox Width="132" Margin="0,0,8,0" ClearButtonEnabled="False" MaxDecimalPlaces="0" Maximum="{Binding Max}" Minimum="{Binding Min}" Value="{Binding Amount, UpdateSourceTrigger=PropertyChanged}" Visibility="{Binding IsForever, Converter={StaticResource NotVis}}" />
                 <ComboBox Width="140" DisplayMemberPath="Label" SelectedValuePath="Value" ItemsSource="{Binding Units}" SelectedValue="{Binding Unit}" />
             </StackPanel>
         </DataTemplate>

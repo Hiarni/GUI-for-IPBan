@@ -17,22 +17,34 @@ public enum TimeUnit
 }
 
 /// <summary>Eine Zeitangabe als Zahl und Einheit (statt „TT:HH:MM:SS“ zu tippen).</summary>
-public sealed partial class DurationEdit : ObservableObject
+public sealed partial class DurationEdit(bool allowForever, bool allowZero = false) : ObservableObject
 {
-    public DurationEdit(bool allowForever) => AllowForever = allowForever;
-
-    public bool AllowForever { get; }
+    public bool AllowForever { get; } = allowForever;
     public event Action? Changed;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsForever))]
+    [NotifyPropertyChangedFor(nameof(IsForever), nameof(Max))]
     private TimeUnit _unit = TimeUnit.Days;
 
     [ObservableProperty] private double? _amount = 1;
 
     public bool IsForever => Unit == TimeUnit.Forever;
 
-    partial void OnUnitChanged(TimeUnit value) => Changed?.Invoke();
+    /// <summary>Grenzen des Zahlenfelds. Es schreibt Werte außerhalb selbst um, darum muss jeder Wert aus der Config hineinpassen.</summary>
+    public double Min => allowZero ? 0 : 1;
+
+    public double Max => MaxDays * (Unit switch { TimeUnit.Seconds => 86400, TimeUnit.Minutes => 1440, TimeUnit.Hours => 24, _ => 1 });
+
+    private const double MaxDays = 99999;
+
+    public bool IsValid => IsForever || (Amount >= Min && Amount <= Max);
+
+    partial void OnUnitChanged(TimeUnit value)
+    {
+        if (Amount > Max) Amount = Max;
+        Changed?.Invoke();
+    }
+
     partial void OnAmountChanged(double? value) => Changed?.Invoke();
 
     public List<Choice> Units => AllowForever ? AllUnits : AllUnits[..4];
@@ -49,15 +61,16 @@ public sealed partial class DurationEdit : ObservableObject
     public TimeSpan Value => Unit switch
     {
         TimeUnit.Forever => TimeSpan.Zero,
-        TimeUnit.Seconds => TimeSpan.FromSeconds(Math.Max(0, Amount ?? 0)),
-        TimeUnit.Minutes => TimeSpan.FromMinutes(Math.Max(0, Amount ?? 0)),
-        TimeUnit.Hours => TimeSpan.FromHours(Math.Max(0, Amount ?? 0)),
-        _ => TimeSpan.FromDays(Math.Max(0, Amount ?? 0)),
+        TimeUnit.Seconds => TimeSpan.FromSeconds(Math.Clamp(Amount ?? 0, 0, Max)),
+        TimeUnit.Minutes => TimeSpan.FromMinutes(Math.Clamp(Amount ?? 0, 0, Max)),
+        TimeUnit.Hours => TimeSpan.FromHours(Math.Clamp(Amount ?? 0, 0, Max)),
+        _ => TimeSpan.FromDays(Math.Clamp(Amount ?? 0, 0, Max)),
     };
 
     public void Set(TimeSpan t)
     {
         (Unit, Amount) = t <= TimeSpan.Zero && AllowForever ? (TimeUnit.Forever, 1) :
+            t <= TimeSpan.Zero ? (TimeUnit.Seconds, 0) :
             t.Ticks % TimeSpan.TicksPerDay == 0 ? (TimeUnit.Days, t.TotalDays) :
             t.Ticks % TimeSpan.TicksPerHour == 0 ? (TimeUnit.Hours, t.TotalHours) :
             t.Ticks % TimeSpan.TicksPerMinute == 0 ? (TimeUnit.Minutes, t.TotalMinutes) :
@@ -120,7 +133,7 @@ public sealed partial class MainViewModel
 {
     public RuleField Attempts { get; } = new("FailedLoginAttemptsBeforeBan");
     public RuleField Expire { get; } = new("ExpireTime", duration: new DurationEdit(allowForever: true));
-    public RuleField MinGap { get; } = new("MinimumTimeBetweenFailedLoginAttempts", duration: new DurationEdit(false));
+    public RuleField MinGap { get; } = new("MinimumTimeBetweenFailedLoginAttempts", duration: new DurationEdit(false, allowZero: true));
     public RuleField Cycle { get; } = new("CycleTime", duration: new DurationEdit(false));
     public RuleField ResetFailed { get; } = new("ResetFailedLoginCountForUnbannedIPAddresses", isBool: true);
     public RuleField ClearOnRestart { get; } = new("ClearBannedIPAddressesOnRestart", isBool: true);
@@ -227,6 +240,8 @@ public sealed partial class MainViewModel
             if (i > 0 && tiers[i] != TimeSpan.Zero && tiers[i] <= tiers[i - 1]) return L.T("Jede Sperrstufe muss länger sein als die davor.", "Every ban level must be longer than the one before.");
         }
         if (Tiers.Any(t => !t.IsForever && (t.Amount is not > 0))) return L.T("Sperrdauer: bitte eine Zahl über 0 eingeben.", "Ban duration: please enter a number above 0.");
+        if (!Expire.Dur!.IsValid) return L.T("Fehlversuche vergessen: bitte eine Zahl über 0 eingeben oder „dauerhaft“ wählen.", "Forget failed logins: please enter a number above 0 or choose “permanent”.");
+        if (!MinGap.Dur!.IsValid) return L.T("Mindestabstand: bitte eine Zahl eingeben (0 = kein Abstand).", "Minimum gap: please enter a number (0 = no gap).");
         if (Cycle.Dur!.Value < TimeSpan.FromSeconds(1)) return L.T("Durchlauf: mindestens 1 Sekunde.", "Cycle: at least 1 second.");
         if (Cycle.Dur.Value > TimeSpan.FromMinutes(10)) return L.T("Durchlauf: höchstens 10 Minuten, sonst reagiert IPBan zu spät.", "Cycle: at most 10 minutes, otherwise IPBan reacts too late.");
         if (UserWhitelistAttempts.Text.Length > 0 && UserWhitelistAttempts.Number is not ( >= 1)) return L.T("Fehlversuche für bekannte Benutzer: mindestens 1.", "Failed logins for known users: at least 1.");
