@@ -64,7 +64,7 @@
                 </ui:ListView.Resources>
                 <ui:ListView.ContextMenu>
                     <ContextMenu Opened="OnMenuOpened">
-                        <MenuItem x:Name="MenuUnban" Click="OnUnban" Header="{l:T 'Entsperren', 'Unban'}" InputGestureText="Entf">
+                        <MenuItem x:Name="MenuUnban" Click="OnUnban" Header="{l:T 'Entsperren', 'Unban'}" InputGestureText="{l:T 'Entf', 'Del'}">
                             <MenuItem.Icon>
                                 <ui:SymbolIcon Symbol="LockOpen24" />
                             </MenuItem.Icon>
@@ -80,7 +80,7 @@
                             </MenuItem.Icon>
                         </MenuItem>
                         <Separator />
-                        <MenuItem Click="OnCopy" Header="{l:T 'Adresse kopieren', 'Copy address'}" InputGestureText="Strg+C">
+                        <MenuItem Click="OnCopy" Header="{l:T 'Adresse kopieren', 'Copy address'}" InputGestureText="{l:T 'Strg+C', 'Ctrl+C'}">
                             <MenuItem.Icon>
                                 <ui:SymbolIcon Symbol="Copy24" />
                             </MenuItem.Icon>

@@ -65,7 +65,7 @@
                 </ui:ListView.Resources>
                 <ui:ListView.ContextMenu>
                     <ContextMenu>
-                        <MenuItem Click="OnCopy" Header="{l:T 'Zeilen kopieren', 'Copy lines'}" InputGestureText="Strg+C">
+                        <MenuItem Click="OnCopy" Header="{l:T 'Zeilen kopieren', 'Copy lines'}" InputGestureText="{l:T 'Strg+C', 'Ctrl+C'}">
                             <MenuItem.Icon>
                                 <ui:SymbolIcon Symbol="Copy24" />
                             </MenuItem.Icon>

@@ -57,7 +57,9 @@ public partial class AddressesPage : Page
 
     private void OnDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (Selected.FirstOrDefault() is { } r) App.Vm.Lookup(r);
+        // das Ereignis kommt auch von Spaltenkopf, Bildlaufleiste und rechter Taste
+        if (e.ChangedButton != MouseButton.Left || e.OriginalSource is not DependencyObject hit) return;
+        if (ItemsControl.ContainerFromElement(List, hit) is ListViewItem { DataContext: IpRow r }) App.Vm.Lookup(r);
     }
 
     private void OnListKeyDown(object sender, KeyEventArgs e)
