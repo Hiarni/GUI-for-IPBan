@@ -12,6 +12,44 @@
 
 </div>
 
+## 1.1.5
+
+- Die portable Fassung aktualisiert sich wieder (seit 1.1.2 lehnte sie jedes Update ab)
+- Der IPThreat-API-Schlüssel lässt sich in den Regeln eingeben und löschen
+- Sehr große Adresslisten lassen das Fenster nicht mehr einfrieren
+- Autostart mit Adminrechten gibt es nur noch mit der installierten Fassung; ein portabel eingerichteter wird entfernt und gemeldet
+
+<details>
+<summary><picture><img align="absmiddle" src="https://cdn.jsdelivr.net/gh/Hiarni/GUI-for-IPBan@main/docs/badges/fix-de-21.svg" alt="21 Fehlerbehebungen – Liste anzeigen"></picture></summary>
+
+<br>
+
+| Bereich | Was jetzt besser ist |
+|:--|:--|
+| <picture><img src="https://img.shields.io/badge/Updates-8B5CF6?style=flat-square" alt="Updates"></picture> | Ein abgerissener Download endet mit einer Meldung statt bis zum Neustart zu hängen |
+| <picture><img src="https://img.shields.io/badge/Updates-8B5CF6?style=flat-square" alt="Updates"></picture> | Nach einer gescheiterten Suche folgt der nächste Versuch nach einer statt nach sechs Stunden |
+| <picture><img src="https://img.shields.io/badge/Updates-8B5CF6?style=flat-square" alt="Updates"></picture> | Nach einem gescheiterten Update folgt der nächste automatische Versuch nach 24 Stunden, „Das ist neu“ zeigt immer die richtige Version |
+| <picture><img src="https://img.shields.io/badge/%C3%9Cbersicht-3B82F6?style=flat-square" alt="Übersicht"></picture> | Die Prüfliste zeigt einen Dienstausfall sofort |
+| <picture><img src="https://img.shields.io/badge/%C3%9Cbersicht-3B82F6?style=flat-square" alt="Übersicht"></picture> | Quellen mit Logpfaden wie app*.log werden richtig erkannt |
+| <picture><img src="https://img.shields.io/badge/Adressen-EC4899?style=flat-square" alt="Adressen"></picture> | Filter und Reihenfolge der Adressliste stimmen auch nach dem Neuladen |
+| <picture><img src="https://img.shields.io/badge/Adressen-EC4899?style=flat-square" alt="Adressen"></picture> | Ein Doppelklick auf Bildlaufleiste oder Spaltenkopf öffnet nicht mehr den Browser |
+| <picture><img src="https://img.shields.io/badge/Listen-14B8A6?style=flat-square" alt="Listen"></picture> | Vertippte IPs werden abgelehnt, Bereiche (1.2.3.4-1.2.3.9) erkannt; der Schutz der eigenen IP gilt auch für Bereiche |
+| <picture><img src="https://img.shields.io/badge/Listen-14B8A6?style=flat-square" alt="Listen"></picture> | Verdrehte Bereiche werden abgelehnt, eigene IPv6-Sperren nicht mehr als fremd gemeldet |
+| <picture><img src="https://img.shields.io/badge/Einstellungen-F59E0B?style=flat-square" alt="Einstellungen"></picture> | Leere Zeitfelder werden gemeldet, 0 und lange Zeiten bleiben unverändert |
+| <picture><img src="https://img.shields.io/badge/Einstellungen-F59E0B?style=flat-square" alt="Einstellungen"></picture> | Änderungen erscheinen sofort, auch wenn gerade eingelesen wird |
+| <picture><img src="https://img.shields.io/badge/Einstellungen-F59E0B?style=flat-square" alt="Einstellungen"></picture> | Beim Wechsel des IPBan-Ordners bleibt nichts vom alten Ordner stehen, ungespeicherte Regeln werden vorher gemeldet |
+| <picture><img src="https://img.shields.io/badge/Einstellungen-F59E0B?style=flat-square" alt="Einstellungen"></picture> | Gespeicherte Regeln springen nicht mehr kurz auf die alten Werte zurück |
+| <picture><img src="https://img.shields.io/badge/Einstellungen-F59E0B?style=flat-square" alt="Einstellungen"></picture> | Eine leere Sperrdauer bekommt die passende Meldung, Zahlen wie 0 werden beim Öffnen nicht umgeschrieben |
+| <picture><img src="https://img.shields.io/badge/Protokoll-E5A00D?style=flat-square" alt="Protokoll"></picture> | „Mitlaufen“ und Auswahl bleiben auch bei mehr als 3000 Zeilen erhalten |
+| <picture><img src="https://img.shields.io/badge/Protokoll-E5A00D?style=flat-square" alt="Protokoll"></picture> | Angriffe mit einem Komma im Benutzernamen zählen in der Statistik mit |
+| <picture><img src="https://img.shields.io/badge/Infobereich-D946EF?style=flat-square" alt="Infobereich"></picture> | Hinweise erscheinen auch nach geänderter Skalierung am richtigen Platz, das Symbol kommt nach einem Neustart des Explorers zurück |
+| <picture><img src="https://img.shields.io/badge/Sicherheit-10B981?style=flat-square" alt="Sicherheit"></picture> | Weblinks öffnen den Browser ohne Adminrechte |
+| <picture><img src="https://img.shields.io/badge/Start_und_Ende-64748B?style=flat-square" alt="Start und Ende"></picture> | Nach einem Fehler beim Start bleibt kein unsichtbares Programm übrig |
+| <picture><img src="https://img.shields.io/badge/Start_und_Ende-64748B?style=flat-square" alt="Start und Ende"></picture> | Die Deinstallation beendet das laufende Programm und räumt vollständig auf |
+| <picture><img src="https://img.shields.io/badge/Start_und_Ende-64748B?style=flat-square" alt="Start und Ende"></picture> | Die Oberfläche blockiert IPBans Datenbank nicht mehr |
+
+</details>
+
 ## 1.1.4
 
 <details>

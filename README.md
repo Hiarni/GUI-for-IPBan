@@ -56,7 +56,7 @@ SmartScreen kann beim ersten Start warnen (kein gekauftes Zertifikat): „Weiter
 | Übersicht | Dienstzustand, Ring der Fehlversuche, Verlauf je Tag, Live-Ticker, Ranglisten |
 | Prüfungen | warnt bei gestopptem Dienst, fehlender Anmelde-Überwachung (RDP) oder eigener IP nicht auf der Whitelist, mit Knopf zum Beheben |
 | Adressen | suchen, sperren, entsperren, immer erlauben, bei AbuseIPDB nachschlagen |
-| Listen | Whitelist und Blacklist mit IPs, Netzen, Namen und URLs |
+| Listen | Whitelist und Blacklist mit IPs, Bereichen, Netzen, Namen und URLs |
 | Regeln | Fehlversuche, Sperrstufen, Ausnahmen und mehr in Klartext, geprüft vor dem Speichern |
 | Quellen und Protokoll | was IPBan überwacht, das Log live mit Filtern |
 | Programm | Infobereich mit Hinweisen, Autostart, Update, hell und dunkel, Deutsch und Englisch |

@@ -56,7 +56,7 @@ SmartScreen may warn on first start (no purchased certificate): “More info” 
 | Overview | Service state, ring of failed logins, history per day, live ticker, rankings |
 | Checks | warns about a stopped service, missing logon auditing (RDP) or your own IP not on the whitelist, with a button to fix it |
 | Addresses | search, ban, unban, always allow, look up on AbuseIPDB |
-| Lists | Whitelist and blacklist with IPs, networks, names and URLs |
+| Lists | Whitelist and blacklist with IPs, ranges, networks, names and URLs |
 | Rules | Failed logins, ban levels, exceptions and more in plain words, checked before saving |
 | Sources and log | what IPBan watches, the log live with filters |
 | App | Notification area with notifications, autostart, update, light and dark, German and English |
