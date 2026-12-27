@@ -79,6 +79,8 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags
 Filename: "{app}\{#AppExe}"; Parameters: "--nach-update {param:AppArgs|}"; Flags: nowait; Check: WizardSilent
 
 [UninstallRun]
+; CloseApplications gilt nur beim Installieren: das Programm im Infobereich beenden, sonst bleiben EXE und DLLs liegen
+Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM ""{#AppExe}"""; Flags: runhidden; RunOnceId: "StopApp"
 Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""GUI for IPBan"" /F"; Flags: runhidden; RunOnceId: "DelAutostart"
 
 [UninstallDelete]
