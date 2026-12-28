@@ -12,6 +12,21 @@
 
 </div>
 
+## 1.2.0
+
+- New “Warm” theme: a light background in linen and brown, available next to Light and Dark under Settings → Theme
+
+<details>
+<summary><picture><img align="absmiddle" src="https://cdn.jsdelivr.net/gh/Hiarni/GUI-for-IPBan@main/docs/badges/fix-en-1.svg" alt="1 bug fix – Show list"></picture></summary>
+
+<br>
+
+| Area | What is better now |
+|:--|:--|
+| <picture><img src="https://img.shields.io/badge/Settings-F59E0B?style=flat-square" alt="Settings"></picture> | After switching the theme, the main buttons get the right color at once instead of staying hard to read in the previous theme’s color |
+
+</details>
+
 ## 1.1.6
 
 - Autostart of an old portable copy is also removed and reported after installing with the setup, even while that copy is running

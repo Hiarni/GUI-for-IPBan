@@ -37,6 +37,10 @@
 <td width="50%"><img src="docs/screenshots/einstellungen.png" alt="Einstellungen"><br><sub><b>Einstellungen: Infobereich, Autostart, Update</b></sub></td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/screenshots/uebersicht-hell.png" alt="Design Hell"><br><sub><b>Design „Hell“</b></sub></td>
+<td width="50%"><img src="docs/screenshots/uebersicht-warm.png" alt="Design Warm"><br><sub><b>Design „Warm“</b></sub></td>
+</tr>
+<tr>
 <td colspan="2" align="center"><img src="docs/screenshots/infobereich.png" alt="Infobereich" width="60%"><br><sub><b>Menü im Infobereich und Hinweis-Karten</b></sub></td>
 </tr>
 </table>

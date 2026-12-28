@@ -12,6 +12,21 @@
 
 </div>
 
+## 1.2.0
+
+- Neues Design „Warm“: heller Grund in Leinen und Braun, wählbar neben Hell und Dunkel unter Einstellungen → Design
+
+<details>
+<summary><picture><img align="absmiddle" src="https://cdn.jsdelivr.net/gh/Hiarni/GUI-for-IPBan@main/docs/badges/fix-de-1.svg" alt="1 Fehlerbehebung – Liste anzeigen"></picture></summary>
+
+<br>
+
+| Bereich | Was jetzt besser ist |
+|:--|:--|
+| <picture><img src="https://img.shields.io/badge/Einstellungen-F59E0B?style=flat-square" alt="Einstellungen"></picture> | Nach dem Umschalten des Designs haben die Hauptknöpfe sofort die richtige Farbe, statt schlecht lesbar in der des vorigen Designs zu bleiben |
+
+</details>
+
 ## 1.1.6
 
 - Der Autostart einer alten portablen Fassung wird auch nach der Installation per Setup entfernt und gemeldet, selbst wenn sie gerade läuft

@@ -37,6 +37,10 @@
 <td width="50%"><img src="docs/screenshots/einstellungen.png" alt="Settings"><br><sub><b>Settings: notification area, autostart, update</b></sub></td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/screenshots/uebersicht-hell.png" alt="Light theme"><br><sub><b>Light theme</b></sub></td>
+<td width="50%"><img src="docs/screenshots/uebersicht-warm.png" alt="Warm theme"><br><sub><b>Warm theme</b></sub></td>
+</tr>
+<tr>
 <td colspan="2" align="center"><img src="docs/screenshots/infobereich.png" alt="Notification area" width="60%"><br><sub><b>Notification area menu and notification cards</b></sub></td>
 </tr>
 </table>
