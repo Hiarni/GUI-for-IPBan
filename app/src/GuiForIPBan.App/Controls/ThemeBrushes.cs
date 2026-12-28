@@ -130,7 +130,11 @@ public static class ThemeBrushes
         Color Pick((string Light, string Dark) p) => C(light ? p.Light : p.Dark);
 
         ApplyAccent(light);
-        if (Application.Current is { } app) AdjustResources(app, light);
+        if (Application.Current is { } app)
+        {
+            ReloadTheme(app);
+            AdjustResources(app, light);
+        }
 
         Ok.Color = TextOn(Pick(OkHex));
         Warn.Color = TextOn(Pick(WarnHex));
@@ -150,6 +154,18 @@ public static class ThemeBrushes
         if (Application.Current is null) return;
         var a = light ? AccentLight : AccentDark;
         Wpf.Ui.Appearance.ApplicationAccentColorManager.Apply(a.System, a.Primary, a.Secondary, a.Tertiary);
+    }
+
+    /// <summary>
+    /// Beim Designwechsel lesen offene Vorlagen die neuen Pinsel, bevor <see cref="ApplyAccent"/> lief, und frieren sie mit dem
+    /// Akzent des alten Designs ein (helle Knöpfe mit weißer Schrift). Frisch geladen bekommen sie den richtigen.
+    /// </summary>
+    private static void ReloadTheme(Application app)
+    {
+        var merged = app.Resources.MergedDictionaries;
+        for (var i = 0; i < merged.Count; i++)
+            if (merged[i].Source is { } source && source.ToString().Contains("Wpf.Ui;component/Resources/Theme/", StringComparison.OrdinalIgnoreCase))
+                merged[i] = new ResourceDictionary { Source = source };
     }
 
     /// <summary>WPF-UIs tertiäre Schrift ist im Hellen zu blass (#72000000 ≈ 3,3:1); hier mindestens 4,5:1.</summary>
