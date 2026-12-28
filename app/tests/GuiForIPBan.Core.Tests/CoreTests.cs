@@ -239,6 +239,29 @@ public sealed class CoreTests : IDisposable
     }
 
     [Fact]
+    public void Warm_theme_stays_readable_for_older_versions()
+    {
+        var dir = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            var store = new SettingsStore(dir);
+            Assert.True(store.TrySave(new AppSettings { Theme = ThemeMode.Warm, IpbanFolder = @"D:\IPBan" }));
+            using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "settings.json")));
+            Assert.Equal("Light", json.RootElement.GetProperty("Theme").GetString());
+
+            var loaded = store.Load();
+            Assert.Equal(ThemeMode.Warm, loaded.Theme);
+            loaded.Theme = ThemeMode.Light;
+            store.TrySave(loaded);
+            Assert.Equal(ThemeMode.Light, store.Load().Theme);
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [Fact]
     public void Config_save_leaves_a_broken_override_file_alone()
     {
         var b = Path.Combine(_dir, "ipban.config");

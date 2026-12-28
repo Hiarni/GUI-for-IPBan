@@ -31,7 +31,22 @@ public sealed class WindowPlace
 public sealed class AppSettings
 {
     public UiLanguage Language { get; set; } = UiLanguage.Auto;
+    [JsonIgnore]
     public ThemeMode Theme { get; set; } = ThemeMode.System;
+
+    /// <summary>„Warm“ steht als „Light“ in der Datei: Fassungen bis 1.1.6 kennen es nicht und verwerfen sonst alle Einstellungen.</summary>
+    [JsonPropertyName("Theme")]
+    public ThemeMode StoredTheme
+    {
+        get => Theme == ThemeMode.Warm ? ThemeMode.Light : Theme;
+        set => Theme = value;
+    }
+
+    public bool WarmTheme
+    {
+        get => Theme == ThemeMode.Warm;
+        set { if (value) Theme = ThemeMode.Warm; }
+    }
 
     /// <summary>Eigener IPBan-Ordner, falls der Dienst nicht gefunden wird (leer = automatisch).</summary>
     public string IpbanFolder { get; set; } = "";
