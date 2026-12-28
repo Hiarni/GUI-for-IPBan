@@ -276,7 +276,7 @@ public static class ThemeBrushes
         ("#FAF3E9", "MessageBoxBackground ContentDialogBackground WindowBackground SolidBackgroundFillColorBaseBrush SolidBackgroundFillColorSecondaryBrush ScrollBarTrackFillPointerOver"),
         ("#F9F1E5", "ButtonBackground ToggleButtonBackground ComboBoxBackground ComboBoxBackgroundFocused TextControlBackground"),
         ("#F1E4D0", "ButtonBackgroundPointerOver ToggleButtonBackgroundPointerOver ComboBoxBackgroundPointerOver TextControlBackgroundPointerOver"),
-        ("#2C2219", "ButtonForeground ButtonForegroundPointerOver ToggleButtonForeground ToggleButtonForegroundPointerOver ComboBoxForeground ComboBoxItemForeground ComboBoxItemForegroundSelected TextControlForeground CheckBoxForeground RadioButtonForeground ToggleSwitchContentForeground ListBoxItemForeground ListViewItemForeground ContextMenuForeground ToolTipForeground MessageBoxForeground ContentDialogForeground SnackBarForeground WindowForeground"),
+        ("#2C2219", "ButtonForeground ButtonForegroundPointerOver ToggleButtonForeground ComboBoxForeground ComboBoxItemForeground ComboBoxItemForegroundSelected TextControlForeground CheckBoxForeground RadioButtonForeground ToggleSwitchContentForeground ListBoxItemForeground ListViewItemForeground ContextMenuForeground ToolTipForeground MessageBoxForeground ContentDialogForeground SnackBarForeground WindowForeground"),
         ("#5A4A3A", "ButtonForegroundPressed ToggleButtonForegroundPressed LabelForeground ComboBoxDropDownGlyphForeground TextControlButtonForeground ToggleSwitchKnobFillOff ToggleSwitchKnobFillOffPointerOver ToggleSwitchKnobFillOffPressed"),
         ("#6F5D4A", "TextControlPlaceholderForeground TextPlaceholderColorBrush"),
     ];
