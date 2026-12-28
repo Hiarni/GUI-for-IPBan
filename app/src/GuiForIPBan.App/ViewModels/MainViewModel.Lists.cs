@@ -10,16 +10,26 @@ public sealed record ListEntry(string Text)
 {
     private string Address => Commands.WithoutNote(Text);
 
+    /// <summary>Von Hand in die Config geschrieben: über die Oberfläche kommt so ein Eintrag nicht auf die Liste.</summary>
+    private bool IsBad => Commands.IsBadRange(Address);
+
+    public string Tone => IsBad ? "Warn" : "";
+
+    public string? Hint => IsBad ? L.T("Zuerst die kleinere, dann die größere Adresse, z. B. 1.2.3.4-1.2.3.9. Bitte den Eintrag entfernen und richtig neu anlegen.",
+        "The lower address comes first, then the higher one, e.g. 1.2.3.4-1.2.3.9. Please remove the entry and add it again correctly.") : null;
+
     public string Kind =>
         Commands.IsIp(Address) ? "IP" :
         Commands.IsCidr(Address) ? L.T("Netz", "Network") :
         Commands.IsRange(Address) ? L.T("Bereich", "Range") :
+        IsBad ? L.T("Ungültiger Bereich", "Invalid range") :
         Text.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? L.T("Liste (URL)", "List (URL)") :
         L.T("Name (DNS)", "Name (DNS)");
 
     public SymbolRegular Icon =>
         Commands.IsIp(Address) ? SymbolRegular.Desktop24 :
         Commands.IsCidr(Address) || Commands.IsRange(Address) ? SymbolRegular.Organization24 :
+        IsBad ? SymbolRegular.Warning24 :
         Text.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? SymbolRegular.Link24 :
         SymbolRegular.Globe24;
 }

@@ -207,6 +207,14 @@ public sealed class CoreTests : IDisposable
         Assert.DoesNotContain("<add", File.ReadAllText(o));
     }
 
+    [Theory]
+    [InlineData("203.0.113.9-203.0.113.4", true)]
+    [InlineData("203.0.113.9-2001:db8::1", true)]
+    [InlineData("203.0.113.4-203.0.113.9", false)]
+    [InlineData("203.0.113.4", false)]
+    [InlineData("mein-server.example", false)]
+    public void Reversed_ranges_are_told_apart_from_names(string entry, bool bad) => Assert.Equal(bad, Commands.IsBadRange(entry));
+
     [Fact]
     public void Config_save_leaves_a_broken_override_file_alone()
     {

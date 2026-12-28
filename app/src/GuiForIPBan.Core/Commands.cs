@@ -56,6 +56,9 @@ public static class Commands
         return from.Length == to.Length && from.AsSpan().SequenceCompareTo(to) <= 0;
     }
 
+    /// <summary>Zwei Adressen mit Bindestrich, aber kein gültiger Bereich: verdreht oder IPv4 mit IPv6 gemischt.</summary>
+    public static bool IsBadRange(string text) => text.Split('-') is [var a, var b] && IsIp(a) && IsIp(b) && !IsRange(text);
+
     /// <summary>Was IPBan in Whitelist/Blacklist versteht: IP, Netz, Bereich, URL oder Rechnername.</summary>
     public static bool IsListEntry(string text)
     {

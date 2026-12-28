@@ -19,7 +19,7 @@
                     </Grid.ColumnDefinitions>
                     <ui:SymbolIcon Margin="0,0,10,0" FontSize="18" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Symbol="{Binding Icon}" />
                     <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource Mono}" Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text}" />
-                    <Border Grid.Column="2" Margin="8,0" Style="{StaticResource Chip}">
+                    <Border Grid.Column="2" Margin="8,0" Style="{StaticResource Chip}" Tag="{Binding Tone}" ToolTip="{Binding Hint}">
                         <TextBlock Text="{Binding Kind}" />
                     </Border>
                     <ui:Button Grid.Column="3" Padding="6" Appearance="Transparent" Click="OnRemove" Icon="{ui:SymbolIcon Delete24}" Tag="{Binding}" ToolTip="{l:T 'Von der Liste nehmen', 'Take off the list'}" />
