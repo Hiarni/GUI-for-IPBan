@@ -286,6 +286,7 @@ public static class ThemeHelper
 {
     public static void Apply(ThemeMode mode)
     {
+        Controls.ThemeBrushes.Warm = mode == ThemeMode.Warm;
         Controls.ThemeBrushes.Ensure();
         // Beobachten geht erst, wenn das Fenster geladen ist; OnStartup ruft Apply dafür nach Loaded noch einmal
         var window = Application.Current?.MainWindow is { IsLoaded: true } w ? w : null;
@@ -299,7 +300,7 @@ public static class ThemeHelper
         else
         {
             if (window is not null) Wpf.Ui.Appearance.SystemThemeWatcher.UnWatch(window);
-            theme = mode == ThemeMode.Light ? Wpf.Ui.Appearance.ApplicationTheme.Light : Wpf.Ui.Appearance.ApplicationTheme.Dark;
+            theme = mode is ThemeMode.Light or ThemeMode.Warm ? Wpf.Ui.Appearance.ApplicationTheme.Light : Wpf.Ui.Appearance.ApplicationTheme.Dark;
         }
         // Akzent setzt ThemeBrushes beim Wechsel selbst (Korall statt Windows-Akzentfarbe)
         Wpf.Ui.Appearance.ApplicationThemeManager.Apply(theme, Wpf.Ui.Controls.WindowBackdropType.None, updateAccent: false);

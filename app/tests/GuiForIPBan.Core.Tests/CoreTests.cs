@@ -215,6 +215,29 @@ public sealed class CoreTests : IDisposable
     [InlineData("mein-server.example", false)]
     public void Reversed_ranges_are_told_apart_from_names(string entry, bool bad) => Assert.Equal(bad, Commands.IsBadRange(entry));
 
+    [Theory]
+    [InlineData("\"Warm\"", ThemeMode.Warm)]
+    [InlineData("1", ThemeMode.Light)]
+    [InlineData("2", ThemeMode.Dark)]
+    [InlineData("99", ThemeMode.System)]
+    public void Stored_themes_keep_their_meaning(string stored, ThemeMode expected)
+    {
+        var dir = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "settings.json"), $$"""{"Theme":{{stored}}}""");
+            var store = new SettingsStore(dir);
+            var settings = store.Load();
+            Assert.Equal(expected, settings.Theme);
+            store.TrySave(settings);
+            Assert.Equal(expected, store.Load().Theme);
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
     [Fact]
     public void Config_save_leaves_a_broken_override_file_alone()
     {

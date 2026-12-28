@@ -17,6 +17,7 @@ public sealed partial class MainViewModel
     [
         new(L.T("Wie Windows", "Like Windows"), ThemeMode.System),
         new(L.T("Hell", "Light"), ThemeMode.Light),
+        new("Warm", ThemeMode.Warm),
         new(L.T("Dunkel", "Dark"), ThemeMode.Dark),
     ];
 

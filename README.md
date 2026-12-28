@@ -59,7 +59,7 @@ SmartScreen kann beim ersten Start warnen (kein gekauftes Zertifikat): „Weiter
 | Listen | Whitelist und Blacklist mit IPs, Bereichen, Netzen, Namen und URLs |
 | Regeln | Fehlversuche, Sperrstufen, Ausnahmen und mehr in Klartext, geprüft vor dem Speichern |
 | Quellen und Protokoll | was IPBan überwacht, das Log live mit Filtern |
-| Programm | Infobereich mit Hinweisen, Autostart, Update, hell und dunkel, Deutsch und Englisch |
+| Programm | Infobereich mit Hinweisen, Autostart, Update, hell, warm und dunkel, Deutsch und Englisch |
 
 ## Was geht, was nicht
 

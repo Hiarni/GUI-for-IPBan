@@ -8,6 +8,7 @@ public enum ThemeMode
     System,
     Light,
     Dark,
+    Warm,
 }
 
 public enum UpdateMode

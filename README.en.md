@@ -59,7 +59,7 @@ SmartScreen may warn on first start (no purchased certificate): “More info” 
 | Lists | Whitelist and blacklist with IPs, ranges, networks, names and URLs |
 | Rules | Failed logins, ban levels, exceptions and more in plain words, checked before saving |
 | Sources and log | what IPBan watches, the log live with filters |
-| App | Notification area with notifications, autostart, update, light and dark, German and English |
+| App | Notification area with notifications, autostart, update, light, warm and dark, German and English |
 
 ## What it does and does not do
 

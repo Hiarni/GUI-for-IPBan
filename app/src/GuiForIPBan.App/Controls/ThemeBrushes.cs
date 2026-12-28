@@ -54,12 +54,16 @@ public static class Contrast
 /// </summary>
 public static class ThemeBrushes
 {
-    // Ungünstigste Unterlagen: heller Seitengrund #E9ECF0, im Dunklen Zeilen und Pillen #2A2E3A; Karten weiß bzw. #171A22.
-    public static readonly Color LightGround = Color.FromRgb(0xE9, 0xEC, 0xF0);
-    private static readonly Color LightBase = LightGround;
+    // Ungünstigste Unterlagen: heller Seitengrund (#E9ECF0, warm #F5ECDF), im Dunklen Zeilen und Pillen #2A2E3A; Karten weiß, #FFFCF6 bzw. #171A22.
+    private static readonly Color LightGround = Color.FromRgb(0xE9, 0xEC, 0xF0), WarmGround = Color.FromRgb(0xF5, 0xEC, 0xDF);
     private static readonly Color DarkBase = Color.FromRgb(0x2A, 0x2E, 0x3A), DarkCard = Color.FromRgb(0x17, 0x1A, 0x22);
 
-    public static readonly Color DarkGround = Color.FromRgb(0x10, 0x12, 0x18);
+    private static readonly Color DarkGround = Color.FromRgb(0x10, 0x12, 0x18);
+
+    /// <summary>„Warm“: für WPF-UI ein helles Design, hier mit Leinen und Braun statt Grau. Wirkt beim nächsten <see cref="Refresh"/>.</summary>
+    public static bool Warm { get; set; }
+
+    public static Color Ground => !IsLight ? DarkGround : Warm ? WarmGround : LightGround;
 
     /// <summary>Korall statt der Windows-Akzentfarbe; im Hellen dunkel genug für weiße Schrift auf Knöpfen.</summary>
     private static readonly (Color System, Color Primary, Color Secondary, Color Tertiary) AccentDark =
@@ -94,7 +98,7 @@ public static class ThemeBrushes
         Wpf.Ui.Appearance.ApplicationThemeManager.GetAppTheme() == Wpf.Ui.Appearance.ApplicationTheme.Light;
 
     /// <summary>Unterlage, gegen die Text geprüft wird (ungünstigster Fall des aktuellen Designs).</summary>
-    public static Color Base => IsLight ? LightBase : DarkBase;
+    public static Color Base => IsLight ? Ground : DarkBase;
 
     static ThemeBrushes() => Refresh();
 
@@ -132,7 +136,7 @@ public static class ThemeBrushes
         Warn.Color = TextOn(Pick(WarnHex));
         Err.Color = TextOn(Pick(ErrHex));
         Info.Color = TextOn(Pick(InfoHex));
-        Neutral.Color = TextOn(Pick(NeutralHex));
+        Neutral.Color = TextOn(light && Warm ? C("#5A4A3A") : Pick(NeutralHex));
         AccentText.Color = TextOn(Res("AccentTextFillColorPrimaryBrush", Pick(AccentTextHex)));
 
         TextTertiary.Color = Res("TextFillColorTertiaryBrush", TertiaryText(light));
@@ -149,7 +153,7 @@ public static class ThemeBrushes
     }
 
     /// <summary>WPF-UIs tertiäre Schrift ist im Hellen zu blass (#72000000 ≈ 3,3:1); hier mindestens 4,5:1.</summary>
-    private static Color TertiaryText(bool light) => light ? Color.FromArgb(0xAC, 0, 0, 0) : Color.FromArgb(0x96, 0xFF, 0xFF, 0xFF);
+    private static Color TertiaryText(bool light) => light ? (Warm ? C("#6F5D4A") : Color.FromArgb(0xAC, 0, 0, 0)) : Color.FromArgb(0x96, 0xFF, 0xFF, 0xFF);
 
     /// <summary>
     /// Bessert WPF-UI nach: tertiäre Schrift lesbarer, im Hellen weiße Schrift auf Akzentknöpfen mindestens 4,5:1.
@@ -192,23 +196,28 @@ public static class ThemeBrushes
         }
         if (light)
         {
-            Solid("ApplicationBackgroundBrush", LightGround);
-            Solid("CardBackgroundFillColorDefaultBrush", Colors.White);
-            Solid("CardBackgroundFillColorSecondaryBrush", Color.FromRgb(0xF6, 0xF7, 0xF9));
-            Solid("CardStrokeColorDefaultBrush", Color.FromRgb(0xCF, 0xD4, 0xDB));
-            Solid("CardStrokeColorDefaultSolidBrush", Color.FromRgb(0xCF, 0xD4, 0xDB));
-            Solid("DividerStrokeColorDefaultBrush", Color.FromRgb(0xD9, 0xDD, 0xE2));
-            Solid("ControlStrokeColorDefaultBrush", Color.FromArgb(0x2C, 0, 0, 0));
-            Solid("ControlStrokeColorSecondaryBrush", Color.FromArgb(0x50, 0, 0, 0));
-            Solid("SurfaceStrokeColorDefaultBrush", Color.FromArgb(0x30, 0, 0, 0));
-            Solid("TextFillColorPrimaryBrush", Color.FromArgb(0xF5, 0, 0, 0));
-            Solid("TextFillColorSecondaryBrush", Color.FromArgb(0xCC, 0, 0, 0));
+            Color Pick(string hell, string warm) => C(Warm ? warm : hell);
+            Color Ink(byte alpha) => Warm ? Color.FromArgb(alpha, 0x2A, 0x23, 0x1C) : Color.FromArgb(alpha, 0, 0, 0);
+            Solid("ApplicationBackgroundBrush", Ground);
+            Solid("CardBackgroundFillColorDefaultBrush", Pick("#FFFFFF", "#FFFCF6"));
+            Solid("CardBackgroundFillColorSecondaryBrush", Pick("#F6F7F9", "#FAF3E9"));
+            Solid("CardStrokeColorDefaultBrush", Pick("#CFD4DB", "#E0CFB5"));
+            Solid("CardStrokeColorDefaultSolidBrush", Pick("#CFD4DB", "#E0CFB5"));
+            Solid("DividerStrokeColorDefaultBrush", Pick("#D9DDE2", "#E8D9C3"));
+            Solid("ControlStrokeColorDefaultBrush", Ink(0x2C));
+            Solid("ControlStrokeColorSecondaryBrush", Ink(0x50));
+            Solid("SurfaceStrokeColorDefaultBrush", Ink(0x30));
+            Solid("TextFillColorPrimaryBrush", Pick("#F5000000", "#2C2219"));
+            Solid("TextFillColorSecondaryBrush", Pick("#CC000000", "#5A4A3A"));
             // Eingabefelder und Knöpfe heben sich vom Weiß der Karte ab (WPF-UI: #B3FFFFFF, auf Weiß unsichtbar).
-            Solid("ControlFillColorDefaultBrush", Color.FromRgb(0xF7, 0xF8, 0xFA));
-            Solid("ControlFillColorSecondaryBrush", Color.FromRgb(0xEE, 0xF0, 0xF3));
-            Solid("ControlFillColorInputActiveBrush", Colors.White);
-            Solid("SubtleFillColorSecondaryBrush", Color.FromArgb(0x10, 0, 0, 0));
-            Solid("SubtleFillColorTertiaryBrush", Color.FromArgb(0x0A, 0, 0, 0));
+            Solid("ControlFillColorDefaultBrush", Pick("#F7F8FA", "#F9F1E5"));
+            Solid("ControlFillColorSecondaryBrush", Pick("#EEF0F3", "#F1E4D0"));
+            Solid("ControlFillColorInputActiveBrush", Pick("#FFFFFF", "#FFFCF6"));
+            Solid("SubtleFillColorSecondaryBrush", Ink(0x10));
+            Solid("SubtleFillColorTertiaryBrush", Ink(0x0A));
+            if (Warm)
+                foreach (var (hex, keys) in WarmParts)
+                    foreach (var key in keys.Split(' ')) Solid(key, C(hex));
             // Knopf- und Feldumriss: Verlauf von WPF-UI behalten (unten dunkler), nur doppelt so kräftig.
             foreach (var key in new[] { "ControlElevationBorderBrush", "TextControlElevationBorderBrush" })
                 if (app.TryFindResource(key) is LinearGradientBrush g)
@@ -243,6 +252,18 @@ public static class ThemeBrushes
         Set("AccentButtonBackgroundPointerOver", 0.9);
         Set("AccentButtonBackgroundPressed", 0.8);
     }
+
+    // Teile, für die WPF-UI im Hellen eigene Grautöne statt der Schlüssel oben nimmt.
+    private static readonly (string Hex, string Keys)[] WarmParts =
+    [
+        ("#FFFCF6", "ContextMenuBackground ComboBoxDropDownBackground FlyoutBackground ToolTipBackground SnackBarBackground MessageBoxTopOverlay ContentDialogTopOverlay TextControlBackgroundFocused SolidBackgroundFillColorTertiaryBrush SolidBackgroundFillColorQuarternaryBrush"),
+        ("#FAF3E9", "MessageBoxBackground ContentDialogBackground WindowBackground SolidBackgroundFillColorBaseBrush SolidBackgroundFillColorSecondaryBrush ScrollBarTrackFillPointerOver"),
+        ("#F9F1E5", "ButtonBackground ToggleButtonBackground ComboBoxBackground ComboBoxBackgroundFocused TextControlBackground"),
+        ("#F1E4D0", "ButtonBackgroundPointerOver ToggleButtonBackgroundPointerOver ComboBoxBackgroundPointerOver TextControlBackgroundPointerOver"),
+        ("#2C2219", "ButtonForeground ButtonForegroundPointerOver ToggleButtonForeground ToggleButtonForegroundPointerOver ComboBoxForeground ComboBoxItemForeground ComboBoxItemForegroundSelected TextControlForeground CheckBoxForeground RadioButtonForeground ToggleSwitchContentForeground ListBoxItemForeground ListViewItemForeground ContextMenuForeground ToolTipForeground MessageBoxForeground ContentDialogForeground SnackBarForeground WindowForeground"),
+        ("#5A4A3A", "ButtonForegroundPressed ToggleButtonForegroundPressed LabelForeground ComboBoxDropDownGlyphForeground TextControlButtonForeground ToggleSwitchKnobFillOff ToggleSwitchKnobFillOffPointerOver ToggleSwitchKnobFillOffPressed"),
+        ("#6F5D4A", "TextControlPlaceholderForeground TextPlaceholderColorBrush"),
+    ];
 
     private static readonly List<(string Key, Brush Brush)> AccentOverrides = [];
     private static readonly List<(string Key, Brush Brush)> LightOverrides = [];
