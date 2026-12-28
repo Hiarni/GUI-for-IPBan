@@ -12,6 +12,23 @@
 
 </div>
 
+## 1.1.6
+
+- Autostart of an old portable copy is also removed and reported after installing with the setup, even while that copy is running
+
+<details>
+<summary><picture><img align="absmiddle" src="https://cdn.jsdelivr.net/gh/Hiarni/GUI-for-IPBan@main/docs/badges/fix-en-3.svg" alt="3 bug fixes – Show list"></picture></summary>
+
+<br>
+
+| Area | What is better now |
+|:--|:--|
+| <picture><img src="https://img.shields.io/badge/Overview-3B82F6?style=flat-square" alt="Overview"></picture> | A changed startup type no longer jumps back to the old value for a moment |
+| <picture><img src="https://img.shields.io/badge/Lists-14B8A6?style=flat-square" alt="Lists"></picture> | A range entered wrongly by hand is marked “Invalid range” instead of a name |
+| <picture><img src="https://img.shields.io/badge/Settings-F59E0B?style=flat-square" alt="Settings"></picture> | You can leave an IPBan folder with an unreadable configuration again; sources and times of the old folder no longer stay |
+
+</details>
+
 ## 1.1.5
 
 - The portable copy updates itself again (since 1.1.2 it refused every update)

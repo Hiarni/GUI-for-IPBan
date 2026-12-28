@@ -12,6 +12,23 @@
 
 </div>
 
+## 1.1.6
+
+- Der Autostart einer alten portablen Fassung wird auch nach der Installation per Setup entfernt und gemeldet, selbst wenn sie gerade läuft
+
+<details>
+<summary><picture><img align="absmiddle" src="https://cdn.jsdelivr.net/gh/Hiarni/GUI-for-IPBan@main/docs/badges/fix-de-3.svg" alt="3 Fehlerbehebungen – Liste anzeigen"></picture></summary>
+
+<br>
+
+| Bereich | Was jetzt besser ist |
+|:--|:--|
+| <picture><img src="https://img.shields.io/badge/%C3%9Cbersicht-3B82F6?style=flat-square" alt="Übersicht"></picture> | Eine geänderte Startart springt nicht mehr kurz auf den alten Wert zurück |
+| <picture><img src="https://img.shields.io/badge/Listen-14B8A6?style=flat-square" alt="Listen"></picture> | Ein von Hand falsch eingetragener Bereich ist als „Ungültiger Bereich“ gekennzeichnet statt als Name |
+| <picture><img src="https://img.shields.io/badge/Einstellungen-F59E0B?style=flat-square" alt="Einstellungen"></picture> | Aus einem IPBan-Ordner mit unlesbarer Konfiguration kommt man wieder heraus; Quellen und Zeiten des alten Ordners bleiben nicht stehen |
+
+</details>
+
 ## 1.1.5
 
 - Die portable Fassung aktualisiert sich wieder (seit 1.1.2 lehnte sie jedes Update ab)
