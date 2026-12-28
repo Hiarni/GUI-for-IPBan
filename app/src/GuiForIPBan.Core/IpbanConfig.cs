@@ -76,8 +76,6 @@ public sealed class IpbanConfig
 
     public bool IsOverridden(string key) => _override.ContainsKey(key);
 
-    public string BaseValue(string key) => _base.GetValueOrDefault(key, "");
-
     public bool GetBool(string key) => bool.TryParse(Get(key), out var b) && b;
 
     public int GetInt(string key, int fallback) => int.TryParse(Get(key), out var i) ? i : fallback;

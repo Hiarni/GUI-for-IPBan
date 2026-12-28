@@ -50,13 +50,13 @@ public static class Contrast
 
 /// <summary>
 /// Feste Pinsel, deren Farbe beim Designwechsel umgestellt wird: wer einen hält, zeigt ohne neue Bindung die neue Farbe.
-/// Text mindestens 4,5:1 (WCAG AA) gegen Karte, Seitengrund und eigene Tönung; Flächen und Symbole mindestens 3:1.
+/// Text mindestens 4,5:1 (WCAG AA) gegen Karte, Seitengrund und eigene Tönung.
 /// </summary>
 public static class ThemeBrushes
 {
     // Ungünstigste Unterlagen: heller Seitengrund #E9ECF0, im Dunklen Zeilen und Pillen #2A2E3A; Karten weiß bzw. #171A22.
     public static readonly Color LightGround = Color.FromRgb(0xE9, 0xEC, 0xF0);
-    private static readonly Color LightBase = LightGround, LightCard = Colors.White;
+    private static readonly Color LightBase = LightGround;
     private static readonly Color DarkBase = Color.FromRgb(0x2A, 0x2E, 0x3A), DarkCard = Color.FromRgb(0x17, 0x1A, 0x22);
 
     public static readonly Color DarkGround = Color.FromRgb(0x10, 0x12, 0x18);
@@ -70,9 +70,6 @@ public static class ThemeBrushes
     /// <summary>Mindestkontrast für Text (etwas über 4,5:1, damit Rundung und Untergrund-Schwankungen nicht darunter fallen).</summary>
     public const double TextMin = 4.6;
 
-    /// <summary>Mindestkontrast für Symbole, Balken, Ringe (WCAG 1.4.11: 3:1).</summary>
-    public const double GraphicMin = 3.0;
-
     /// <summary>Deckkraft der getönten Flächen hinter Text (Chips, Abzeichen), gegen die Textfarben geprüft werden.</summary>
     public const double ChipTint = 0.18;
 
@@ -81,48 +78,23 @@ public static class ThemeBrushes
     private static readonly (string Light, string Dark) WarnHex = ("#7D4E00", "#DDBA72");
     private static readonly (string Light, string Dark) ErrHex = ("#B42318", "#EF7C7C");
     private static readonly (string Light, string Dark) InfoHex = ("#0550AE", "#8DB6E4");
-    private static readonly (string Light, string Dark) PurpleHex = ("#6639BA", "#B3AEDD");
     private static readonly (string Light, string Dark) NeutralHex = ("#4B535D", "#AEB7C1");
-    private static readonly (string Light, string Dark) OrangeHex = ("#953800", "#E3A06F");
     private static readonly (string Light, string Dark) AccentTextHex = ("#9A4831", "#E39A85");
-
-    // Flächenfarben für Diagramme, Ringe, Balken und Symbolkreise. Index 0 ist die Akzentfarbe der App.
-    private static readonly (string Light, string Dark)[] SeriesHex =
-    [
-        ("#A95037", "#D9826A"), // Akzent (Ersatz, falls die App-Ressource fehlt)
-        ("#7C3AED", "#A78BFA"), // Violett
-        ("#B45309", "#FBBF24"), // Bernstein
-        ("#DB2777", "#F472B6"), // Rosa
-        ("#15803D", "#4ADE80"), // Grün
-        ("#0F766E", "#2DD4BF"), // Türkis
-        ("#64748B", "#94A3B8"), // Schiefer
-        ("#DC2626", "#F87171"), // Rot
-    ];
 
     private static SolidColorBrush New() => new(Colors.Gray);
 
-    public static readonly SolidColorBrush Ok = New(), Warn = New(), Err = New(), Info = New(), Purple = New(), Neutral = New(), Orange = New(), AccentText = New();
+    public static readonly SolidColorBrush Ok = New(), Warn = New(), Err = New(), Info = New(), Neutral = New(), AccentText = New();
 
-    // Schriftfarben von WPF-UI als feste Pinsel (für Code, der Pinsel speichert, z. B. Listenzeilen)
-    public static readonly SolidColorBrush TextPrimary = New(), TextSecondary = New(), TextTertiary = New();
-
-    public static readonly SolidColorBrush[] Series = SeriesHex.Select(_ => New()).ToArray();
+    // Schriftfarbe von WPF-UI als fester Pinsel
+    public static readonly SolidColorBrush TextTertiary = New();
 
     private static bool _hooked;
-    private static int _sinceSweep;
-    private static readonly List<(WeakReference<SolidColorBrush> Target, SolidColorBrush Source, Func<Color, Color> Make)> Derived = [];
-
-    /// <summary>Nach dem Umstellen aller Farben (für Steuerelemente, die ihre Formen selbst zeichnen).</summary>
-    public static event Action? Changed;
 
     public static bool IsLight =>
         Wpf.Ui.Appearance.ApplicationThemeManager.GetAppTheme() == Wpf.Ui.Appearance.ApplicationTheme.Light;
 
     /// <summary>Unterlage, gegen die Text geprüft wird (ungünstigster Fall des aktuellen Designs).</summary>
     public static Color Base => IsLight ? LightBase : DarkBase;
-
-    /// <summary>Kartenfarbe des aktuellen Designs (deckend gerechnet).</summary>
-    public static Color Card => IsLight ? LightCard : DarkCard;
 
     static ThemeBrushes() => Refresh();
 
@@ -148,9 +120,6 @@ public static class ThemeBrushes
     /// <summary>Textfarbe, die auf Karte, Seitengrund und auf ihrer eigenen Tönung (Chip) mindestens 4,5:1 erreicht.</summary>
     public static Color TextOn(Color c) => Contrast.Readable(c, x => Contrast.Over(Contrast.WithAlpha(x, ChipTint), Base), TextMin);
 
-    /// <summary>Symbol- oder Flächenfarbe, die auf ihrer eigenen Tönung (Symbolkreis) mindestens 3:1 erreicht.</summary>
-    public static Color GraphicOn(Color c) => Contrast.Readable(c, x => Contrast.Over(Contrast.WithAlpha(x, ChipTint), Card), GraphicMin);
-
     public static void Refresh()
     {
         var light = IsLight;
@@ -163,27 +132,12 @@ public static class ThemeBrushes
         Warn.Color = TextOn(Pick(WarnHex));
         Err.Color = TextOn(Pick(ErrHex));
         Info.Color = TextOn(Pick(InfoHex));
-        Purple.Color = TextOn(Pick(PurpleHex));
         Neutral.Color = TextOn(Pick(NeutralHex));
-        Orange.Color = TextOn(Pick(OrangeHex));
         AccentText.Color = TextOn(Res("AccentTextFillColorPrimaryBrush", Pick(AccentTextHex)));
 
-        TextPrimary.Color = Res("TextFillColorPrimaryBrush", light ? Color.FromArgb(0xE4, 0, 0, 0) : Colors.White);
-        TextSecondary.Color = Res("TextFillColorSecondaryBrush", light ? Color.FromArgb(0x9E, 0, 0, 0) : Color.FromArgb(0xC5, 0xFF, 0xFF, 0xFF));
         TextTertiary.Color = Res("TextFillColorTertiaryBrush", TertiaryText(light));
 
-        for (var i = 0; i < Series.Length; i++)
-            Series[i].Color = GraphicOn(i == 0 ? Res("AccentFillColorDefaultBrush", Pick(SeriesHex[0])) : Pick(SeriesHex[i]));
-
-        lock (Derived)
-        {
-            Derived.RemoveAll(d => !d.Target.TryGetTarget(out _));
-            foreach (var (target, source, make) in Derived)
-                if (target.TryGetTarget(out var t)) t.Color = make(source.Color);
-        }
-
         UiTheme.Apply();
-        Changed?.Invoke();
     }
 
     /// <summary>Setzt den Korall-Akzent passend zum Design (WPF-UI würde sonst die Windows-Akzentfarbe nehmen).</summary>
@@ -292,37 +246,4 @@ public static class ThemeBrushes
 
     private static readonly List<(string Key, Brush Brush)> AccentOverrides = [];
     private static readonly List<(string Key, Brush Brush)> LightOverrides = [];
-
-    /// <summary>Farbe aus <paramref name="source"/>, beim Designwechsel neu berechnet; nur schwach gehalten.</summary>
-    public static SolidColorBrush Derive(Brush? source, Func<Color, Color> make)
-    {
-        var src = source as SolidColorBrush ?? new SolidColorBrush(Colors.Gray);
-        var b = new SolidColorBrush(make(src.Color));
-        if (Application.Current?.Dispatcher.CheckAccess() != true)
-        {
-            b.Freeze();
-            return b;
-        }
-        lock (Derived)
-        {
-            if (++_sinceSweep >= 256)
-            {
-                _sinceSweep = 0;
-                Derived.RemoveAll(d => !d.Target.TryGetTarget(out _));
-            }
-            Derived.Add((new WeakReference<SolidColorBrush>(b), src, make));
-        }
-        return b;
-    }
-
-    /// <summary>Gleiche Farbe mit geringerer Deckkraft (getönter Grund), folgt dem Design.</summary>
-    public static SolidColorBrush Tint(Brush? source, double opacity) => Derive(source, c => Contrast.WithAlpha(c, opacity));
-
-    /// <summary>Schrift in der Farbe von <paramref name="source"/>, auf deren Tönung (Deckkraft <paramref name="tint"/>) mindestens 4,5:1.</summary>
-    public static SolidColorBrush ReadableText(Brush? source, double tint) =>
-        Derive(source, c => Contrast.Readable(c, Contrast.Over(Contrast.WithAlpha(c, tint), Base), TextMin));
-
-    /// <summary>Symbol in der Farbe von <paramref name="source"/>, auf deren Tönung mindestens 3:1.</summary>
-    public static SolidColorBrush ReadableGraphic(Brush? source, double tint) =>
-        Derive(source, c => Contrast.Readable(c, Contrast.Over(Contrast.WithAlpha(c, tint), Card), GraphicMin));
 }

@@ -53,11 +53,6 @@
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
                 <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
-            <Style x:Key="FieldLabel" TargetType="TextBlock">
-                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-                <Setter Property="Margin" Value="0,8,0,3" />
-                <Setter Property="FontSize" Value="12" />
-            </Style>
             <Style x:Key="Card" TargetType="Border">
                 <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
@@ -67,13 +62,6 @@
 
             <!-- Tag = UiTone -->
             <!-- ohne Innenabstand und Mindestbreite der WPF-UI-CheckBox -->
-            <Style x:Key="RowCheck" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
-                <Setter Property="Padding" Value="0" />
-                <Setter Property="MinWidth" Value="0" />
-                <Setter Property="MinHeight" Value="0" />
-                <Setter Property="HorizontalAlignment" Value="Center" />
-                <Setter Property="VerticalAlignment" Value="Center" />
-            </Style>
             <Style x:Key="Chip" TargetType="Border">
                 <Setter Property="CornerRadius" Value="10" />
                 <Setter Property="Padding" Value="8,2" />
@@ -106,31 +94,6 @@
                 </Style.Triggers>
             </Style>
 
-            <Style x:Key="Segment" TargetType="RadioButton">
-                <!-- eigene Vorlage, sonst erbt eigener Inhalt Schwarz statt der Schriftfarbe des Designs -->
-                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
-                <Setter Property="Margin" Value="0,0,6,6" />
-                <Setter Property="Cursor" Value="Hand" />
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="RadioButton">
-                            <Border x:Name="Bd" Padding="14,7" Background="{DynamicResource ControlFillColorDefaultBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6">
-                                <ContentPresenter x:Name="Cp" TextElement.Foreground="{TemplateBinding Foreground}" />
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
-                                </Trigger>
-                                <Trigger Property="IsChecked" Value="True">
-                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Ui.Accent.Fill}" />
-                                    <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-                                    <Setter TargetName="Cp" Property="TextElement.FontWeight" Value="SemiBold" />
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
 
             <Style x:Key="FilterChip" TargetType="RadioButton">
                 <!-- eigene Vorlage, sonst erbt eigener Inhalt Schwarz statt der Schriftfarbe des Designs -->
@@ -430,16 +393,6 @@
                 <Setter Property="MaxWidth" Value="400" />
             </Style>
 
-            <Style x:Key="KpiLabel" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="12.5" />
-                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-            </Style>
-            <Style x:Key="KpiValue" TargetType="TextBlock">
-                <Setter Property="Margin" Value="0,4,0,0" />
-                <Setter Property="FontSize" Value="30" />
-                <Setter Property="FontWeight" Value="SemiBold" />
-                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
-            </Style>
             <!-- feste Breite, damit Spalten bündig stehen -->
             <Style x:Key="Mono" TargetType="TextBlock">
                 <Setter Property="FontFamily" Value="Consolas, Cascadia Mono" />
@@ -453,13 +406,6 @@
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
             </Style>
             <!-- für Schritte, die etwas wegnehmen oder sperren -->
-            <Style x:Key="DangerButton" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
-                <Setter Property="Background" Value="{DynamicResource Ui.DangerButton}" />
-                <Setter Property="MouseOverBackground" Value="{DynamicResource Ui.DangerButtonHover}" />
-                <Setter Property="PressedBackground" Value="{DynamicResource Ui.DangerButtonPressed}" />
-                <Setter Property="Foreground" Value="White" />
-                <Setter Property="PressedForeground" Value="White" />
-            </Style>
             <!-- Tag = Ok/Warn/Error/Info/Accent, sonst grau -->
             <Style x:Key="ToneIcon" TargetType="ui:SymbolIcon">
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
@@ -478,24 +424,6 @@
                     </Trigger>
                     <Trigger Property="Tag" Value="Accent">
                         <Setter Property="Foreground" Value="{DynamicResource Ui.Accent}" />
-                    </Trigger>
-                </Style.Triggers>
-            </Style>
-            <Style x:Key="ToneDisc" TargetType="Border">
-                <Setter Property="CornerRadius" Value="999" />
-                <Setter Property="Background" Value="{DynamicResource Ui.Neutral.Fill}" />
-                <Style.Triggers>
-                    <Trigger Property="Tag" Value="Ok">
-                        <Setter Property="Background" Value="{DynamicResource Ui.Ok.Fill}" />
-                    </Trigger>
-                    <Trigger Property="Tag" Value="Warn">
-                        <Setter Property="Background" Value="{DynamicResource Ui.Warn.Fill}" />
-                    </Trigger>
-                    <Trigger Property="Tag" Value="Error">
-                        <Setter Property="Background" Value="{DynamicResource Ui.Error.Fill}" />
-                    </Trigger>
-                    <Trigger Property="Tag" Value="Info">
-                        <Setter Property="Background" Value="{DynamicResource Ui.Info.Fill}" />
                     </Trigger>
                 </Style.Triggers>
             </Style>

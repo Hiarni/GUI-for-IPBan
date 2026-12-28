@@ -18,10 +18,7 @@ public enum LogKind
 /// Zeile aus logfile.txt („2026-12-18 09:53:04.3515|WARN|IPBan|Text“). <paramref name="Count"/>: der wievielte Fehlversuch;
 /// <paramref name="Forgotten"/>: Fehlversuche vergessen, die Adresse war nie gesperrt.
 /// </summary>
-public sealed record LogLine(DateTime Time, string Level, string Text, LogKind Kind, string Ip, string User, string Source, int Count = 0, bool Forgotten = false)
-{
-    public bool IsWarnOrWorse => Level is "WARN" or "ERROR" or "FATAL";
-}
+public sealed record LogLine(DateTime Time, string Level, string Text, LogKind Kind, string Ip, string User, string Source, int Count = 0, bool Forgotten = false);
 
 public sealed class LogStats
 {
