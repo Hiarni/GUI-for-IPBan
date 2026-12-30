@@ -34,7 +34,7 @@
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/protokoll.png" alt="Log"><br><sub><b>Live log with filters</b></sub></td>
-<td width="50%"><img src="docs/screenshots/einstellungen.png" alt="Settings"><br><sub><b>Settings: notification area, autostart, update</b></sub></td>
+<td width="50%"><img src="docs/screenshots/einstellungen.png" alt="Settings"><br><sub><b>Settings: theme, notification area, autostart</b></sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/uebersicht-hell.png" alt="Light theme"><br><sub><b>Light theme</b></sub></td>
@@ -57,13 +57,13 @@ SmartScreen may warn on first start (no purchased certificate): “More info” 
 
 | Area | What it does |
 |---|---|
-| Overview | Service state, ring of failed logins, history per day, live ticker, rankings |
+| Overview | See, start, stop and restart the service; ring of failed logins, history per day, live ticker, rankings |
 | Checks | warns about a stopped service, missing logon auditing (RDP) or your own IP not on the whitelist, with a button to fix it |
 | Addresses | search, ban, unban, always allow, look up on AbuseIPDB |
 | Lists | Whitelist and blacklist with IPs, ranges, networks, names and URLs |
-| Rules | Failed logins, ban levels, exceptions and more in plain words, checked before saving |
+| Rules | Failed logins, ban levels, exceptions, startup type of the service, reports to ipban.com and your own programs on a ban, checked before saving |
 | Sources and log | what IPBan watches, the log live with filters |
-| App | Notification area with notifications, autostart, update, light, warm and dark, German and English |
+| App | Notification area with notifications, autostart, update with changes per version, light, warm or dark theme, German and English |
 
 ## What it does and does not do
 
@@ -73,7 +73,7 @@ SmartScreen may warn on first start (no purchased certificate): “More info” 
 
 ## Reliability
 
-The app never changes IPBan itself and only uses the files IPBan provides for this: it makes a `*.bak` backup before each save, your own IP cannot be banned, and updates are installed only with a valid signature.
+The app never changes the IPBan program and only uses the files IPBan provides for this. It changes the service and the Windows logon auditing only when you click. It makes a `*.bak` backup before each save, your own IP cannot be banned, and updates are installed only with a valid signature.
 
 ## Connections
 

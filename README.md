@@ -34,7 +34,7 @@
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/protokoll.png" alt="Protokoll"><br><sub><b>Live-Protokoll mit Filtern</b></sub></td>
-<td width="50%"><img src="docs/screenshots/einstellungen.png" alt="Einstellungen"><br><sub><b>Einstellungen: Infobereich, Autostart, Update</b></sub></td>
+<td width="50%"><img src="docs/screenshots/einstellungen.png" alt="Einstellungen"><br><sub><b>Einstellungen: Design, Infobereich, Autostart</b></sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/uebersicht-hell.png" alt="Design Hell"><br><sub><b>Design „Hell“</b></sub></td>
@@ -57,13 +57,13 @@ SmartScreen kann beim ersten Start warnen (kein gekauftes Zertifikat): „Weiter
 
 | Bereich | Was es kann |
 |---|---|
-| Übersicht | Dienstzustand, Ring der Fehlversuche, Verlauf je Tag, Live-Ticker, Ranglisten |
+| Übersicht | Dienst sehen, starten, anhalten und neu starten; Ring der Fehlversuche, Verlauf je Tag, Live-Ticker, Ranglisten |
 | Prüfungen | warnt bei gestopptem Dienst, fehlender Anmelde-Überwachung (RDP) oder eigener IP nicht auf der Whitelist, mit Knopf zum Beheben |
 | Adressen | suchen, sperren, entsperren, immer erlauben, bei AbuseIPDB nachschlagen |
 | Listen | Whitelist und Blacklist mit IPs, Bereichen, Netzen, Namen und URLs |
-| Regeln | Fehlversuche, Sperrstufen, Ausnahmen und mehr in Klartext, geprüft vor dem Speichern |
+| Regeln | Fehlversuche, Sperrstufen, Ausnahmen, Startart des Dienstes, Meldungen an ipban.com und eigene Programme bei einer Sperre, geprüft vor dem Speichern |
 | Quellen und Protokoll | was IPBan überwacht, das Log live mit Filtern |
-| Programm | Infobereich mit Hinweisen, Autostart, Update, hell, warm und dunkel, Deutsch und Englisch |
+| Programm | Infobereich mit Hinweisen, Autostart, Update mit Änderungen je Version, Design hell, warm oder dunkel, Deutsch und Englisch |
 
 ## Was geht, was nicht
 
@@ -73,7 +73,7 @@ SmartScreen kann beim ersten Start warnen (kein gekauftes Zertifikat): „Weiter
 
 ## Verlässlichkeit
 
-Die Oberfläche ändert nichts an IPBan selbst und geht nur über die Dateien, die IPBan dafür vorsieht: vor jedem Speichern legt sie eine Sicherung `*.bak` an, die eigene IP lässt sich nicht sperren, und Updates werden nur mit gültiger Signatur installiert.
+Die Oberfläche ändert nichts am Programm IPBan und nutzt nur die Dateien, die IPBan dafür vorsieht. Den Dienst und die Anmelde-Überwachung von Windows stellt sie nur auf Klick um. Vor jedem Speichern legt sie eine Sicherung `*.bak` an, die eigene IP lässt sich nicht sperren, und Updates werden nur mit gültiger Signatur installiert.
 
 ## Verbindungen
 
