@@ -30,11 +30,15 @@
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/regeln.png" alt="Rules"><br><sub><b>Rules in plain words instead of XML</b></sub></td>
-<td width="50%"><img src="docs/screenshots/quellen.png" alt="Sources"><br><sub><b>Sources: how IPBan spots attacks</b></sub></td>
+<td width="50%"><img src="docs/screenshots/regeln-erweitert.png" alt="Rules, Advanced"><br><sub><b>Advanced: reports, patterns, your own programs</b></sub></td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/screenshots/quellen.png" alt="Sources"><br><sub><b>Sources: how IPBan spots attacks</b></sub></td>
 <td width="50%"><img src="docs/screenshots/protokoll.png" alt="Log"><br><sub><b>Live log with filters</b></sub></td>
+</tr>
+<tr>
 <td width="50%"><img src="docs/screenshots/einstellungen.png" alt="Settings"><br><sub><b>Settings: theme, notification area, autostart</b></sub></td>
+<td width="50%"><img src="docs/screenshots/programm-update.png" alt="App update"><br><sub><b>Update and changes per version</b></sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/uebersicht-hell.png" alt="Light theme"><br><sub><b>Light theme</b></sub></td>
@@ -55,15 +59,32 @@ SmartScreen may warn on first start (no purchased certificate): “More info” 
 
 ## Features
 
-| Area | What it does |
-|---|---|
-| Overview | See, start, stop and restart the service; ring of failed logins, history per day, live ticker, rankings |
-| Checks | warns about a stopped service, missing logon auditing (RDP) or your own IP not on the whitelist, with a button to fix it |
-| Addresses | search, ban, unban, always allow, look up on AbuseIPDB |
-| Lists | Whitelist and blacklist with IPs, ranges, networks, names and URLs |
-| Rules | Failed logins, ban levels, exceptions, startup type of the service, reports to ipban.com and your own programs on a ban, checked before saving |
-| Sources and log | what IPBan watches, the log live with filters |
-| App | Notification area with notifications, autostart, update with changes per version, light, warm or dark theme, German and English |
+**Overview**
+- See the state of the service, start, stop and restart it.
+- Ring of failed logins, bans and failed logins per day for 7, 14 or 30 days, latest events live.
+- Rankings: attacked services, tried user names, most persistent addresses.
+- Checks: warns about a stopped service, missing logon auditing (RDP) or your own IP not on the whitelist, with a button to fix it.
+
+**Addresses and lists**
+- Search and filter banned and watched addresses, ban, unban or always allow one or several, look them up on AbuseIPDB.
+- Whitelist and blacklist with IPs, ranges, networks, names and URLs; your own public IP and home network are added with one click.
+
+**Rules**
+- Failed logins before a ban, ban duration in several levels, when failed logins are forgotten, a separate limit for known user names.
+- Startup type of the service and whether a restart lifts all bans.
+- Turn off reports to ipban.com, enter or remove an IPThreat API key.
+- Run your own programs on a ban, unban or successful login, regular expressions for both lists.
+
+**Sources and log**
+- Sources shows which Windows events and log files IPBan evaluates.
+- The log updates live and can be searched and filtered by bans, logins or errors.
+
+**App**
+- Update only on request, with a notice or automatically, always with a signature check. The installed version updates silently through the setup, the portable one replaces its EXE.
+- The changes of all versions can be expanded in the settings.
+- Icon in the notification area with a menu; notification cards for new bans and when the service stops. Closing and minimizing can go there too.
+- Start with Windows, optionally only in the notification area. This needs the installed version; an autostart left by old portable versions is removed and reported.
+- Light, Warm (linen and brown) and Dark themes or same as Windows, German and English.
 
 ## What it does and does not do
 

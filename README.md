@@ -30,11 +30,15 @@
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/regeln.png" alt="Regeln"><br><sub><b>Regeln in Klartext statt XML</b></sub></td>
-<td width="50%"><img src="docs/screenshots/quellen.png" alt="Quellen"><br><sub><b>Quellen: woran IPBan Angriffe erkennt</b></sub></td>
+<td width="50%"><img src="docs/screenshots/regeln-erweitert.png" alt="Regeln, Erweitert"><br><sub><b>Erweitert: Meldungen, Muster, eigene Programme</b></sub></td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/screenshots/quellen.png" alt="Quellen"><br><sub><b>Quellen: woran IPBan Angriffe erkennt</b></sub></td>
 <td width="50%"><img src="docs/screenshots/protokoll.png" alt="Protokoll"><br><sub><b>Live-Protokoll mit Filtern</b></sub></td>
+</tr>
+<tr>
 <td width="50%"><img src="docs/screenshots/einstellungen.png" alt="Einstellungen"><br><sub><b>Einstellungen: Design, Infobereich, Autostart</b></sub></td>
+<td width="50%"><img src="docs/screenshots/programm-update.png" alt="Programm-Update"><br><sub><b>Update und Änderungen je Version</b></sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/uebersicht-hell.png" alt="Design Hell"><br><sub><b>Design „Hell“</b></sub></td>
@@ -55,15 +59,32 @@ SmartScreen kann beim ersten Start warnen (kein gekauftes Zertifikat): „Weiter
 
 ## Funktionen
 
-| Bereich | Was es kann |
-|---|---|
-| Übersicht | Dienst sehen, starten, anhalten und neu starten; Ring der Fehlversuche, Verlauf je Tag, Live-Ticker, Ranglisten |
-| Prüfungen | warnt bei gestopptem Dienst, fehlender Anmelde-Überwachung (RDP) oder eigener IP nicht auf der Whitelist, mit Knopf zum Beheben |
-| Adressen | suchen, sperren, entsperren, immer erlauben, bei AbuseIPDB nachschlagen |
-| Listen | Whitelist und Blacklist mit IPs, Bereichen, Netzen, Namen und URLs |
-| Regeln | Fehlversuche, Sperrstufen, Ausnahmen, Startart des Dienstes, Meldungen an ipban.com und eigene Programme bei einer Sperre, geprüft vor dem Speichern |
-| Quellen und Protokoll | was IPBan überwacht, das Log live mit Filtern |
-| Programm | Infobereich mit Hinweisen, Autostart, Update mit Änderungen je Version, Design hell, warm oder dunkel, Deutsch und Englisch |
+**Übersicht**
+- Zustand des Dienstes sehen, ihn starten, anhalten und neu starten.
+- Ring der Fehlversuche, Sperren und Fehlversuche je Tag für 7, 14 oder 30 Tage, letzte Ereignisse live.
+- Ranglisten: angegriffene Dienste, versuchte Benutzernamen, hartnäckigste Adressen.
+- Prüfungen: warnt bei gestopptem Dienst, fehlender Anmelde-Überwachung (RDP) oder eigener IP nicht auf der Whitelist, mit Knopf zum Beheben.
+
+**Adressen und Listen**
+- Gesperrte und beobachtete Adressen suchen und filtern, eine oder mehrere sperren, entsperren oder immer erlauben, bei AbuseIPDB nachschlagen.
+- Whitelist und Blacklist mit IPs, Bereichen, Netzen, Namen und URLs; die eigene öffentliche IP und das Heimnetz kommen mit einem Klick dazu.
+
+**Regeln**
+- Fehlversuche bis zur Sperre, Sperrdauer in mehreren Stufen, wann Fehlversuche vergessen werden, eigene Grenze für bekannte Benutzernamen.
+- Startart des Dienstes und ob ein Neustart alle Sperren aufhebt.
+- Meldungen an ipban.com abschalten, IPThreat-API-Schlüssel eintragen oder löschen.
+- Eigene Programme bei Sperre, Entsperren oder erfolgreicher Anmeldung starten, reguläre Ausdrücke für beide Listen.
+
+**Quellen und Protokoll**
+- Quellen zeigt, welche Windows-Ereignisse und Logdateien IPBan auswertet.
+- Das Protokoll läuft live mit, lässt sich durchsuchen und nach Sperren, Anmeldungen oder Fehlern filtern.
+
+**Programm**
+- Update nur auf Knopfdruck, mit Hinweis oder automatisch, immer mit Signaturprüfung. Die installierte Fassung aktualisiert sich still über das Setup, die portable tauscht ihre EXE aus.
+- Die Änderungen aller Versionen stehen aufklappbar in den Einstellungen.
+- Symbol im Infobereich mit Menü; Hinweis-Karten bei neuen Sperren und wenn der Dienst stehen bleibt. Schließen und Minimieren gehen auf Wunsch dorthin.
+- Start mit Windows, auf Wunsch nur im Infobereich. Das geht nur mit der installierten Fassung; ein Autostart alter portabler Fassungen wird entfernt und gemeldet.
+- Designs Hell, Warm (Leinen und Braun) und Dunkel oder wie Windows, Deutsch und Englisch.
 
 ## Was geht, was nicht
 
